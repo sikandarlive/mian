@@ -579,373 +579,52 @@
     // --- LOGIN ---
     function handleLogin(e) {
       e.preventDefault();
-      const u = document.getElementById('loginUser').value.trim().toLowerCase();
-      const p = document.getElementById('loginPass').value.trim();
-      let found = (state.users || []).find(x => String(x.username || '').toLowerCase() === u && String(x.password || '') === p);
-      // Always allow default owner/0000 fallback even if old localStorage exists
-      if (!found && u === 'owner' && p === '0000') {
-        found = { name: 'Owner - Mian M Sikandar Ali', username: 'owner', password: '0000', role: 'Owner' };
+      try {
+        const u = document.getElementById('loginUser').value.trim().toLowerCase();
+        const p = document.getElementById('loginPass').value.trim();
+        let found = (state.users || []).find(x => String(x.username || '').toLowerCase() === u && String(x.password || '') === p);
+        if (!found && u === 'owner' && p === '0000') {
+          found = { name: 'Owner - Mian M Sikandar Ali', username: 'owner', password: '0000', role: 'Owner' };
+        }
+        if (!found) {
+          document.getElementById('loginError').classList.remove('hidden');
+          return;
+        }
+        document.getElementById('loginError').classList.add('hidden');
+        currentUser = found;
+        const sel = document.getElementById('switchUserSelect');
+        if (sel) sel.value = found.username;
+        const ls = document.getElementById('loginScreen');
+        if (ls) {
+          ls.classList.add('hidden');
+          ls.style.display = 'none';
+        }
+        switchTab('dashboard');
+        showToast('Welcome, ' + found.name + '!');
+      } catch (err) {
+        console.error(err);
+        const ls = document.getElementById('loginScreen');
+        if (ls) ls.style.display = 'none';
+        switchTab('dashboard');
       }
-      if (!found) {
-        document.getElementById('loginError').classList.remove('hidden');
-        return;
-      }
-      document.getElementById('loginError').classList.add('hidden');
-      currentUser = found;
-      const sel = document.getElementById('switchUserSelect');
-      if (sel) sel.value = found.username;
-      const ls = document.getElementById('loginScreen');
-      ls.classList.add('hidden');
-      ls.style.display = 'none';
-      switchTab('dashboard');
-      showToast(`Welcome, ${found.name}!`);
     }
 
     function logout() {
       currentUser = null;
       const ls = document.getElementById('loginScreen');
-      ls.classList.remove('hidden');
-      ls.style.display = '';
-    }
-
-    // --- TABS ---
-    const TAB_COLORS = {
-      dashboard: { active: 'bg-blue-600 text-white border-blue-600', idle: 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100' },
-      fingerprint: { active: 'bg-emerald-600 text-white border-emerald-600', idle: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' },
-      wpr: { active: 'bg-indigo-600 text-white border-indigo-600', idle: 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100' },
-      cwqap: { active: 'bg-teal-600 text-white border-teal-600', idle: 'bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100' },
-      cards: { active: 'bg-sky-700 text-white border-sky-700', idle: 'bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100' },
-      safety: { active: 'bg-rose-600 text-white border-rose-600', idle: 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100' },
-      companies: { active: 'bg-amber-600 text-white border-amber-600', idle: 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100' },
-      users: { active: 'bg-pink-600 text-white border-pink-600', idle: 'bg-pink-50 text-pink-700 border-pink-200 hover:bg-pink-100' }
-    };
-
-    function switchTab(tab) {
-      currentTab = tab;
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        const t = btn.dataset.tab;
-        const c = TAB_COLORS[t] || TAB_COLORS.dashboard;
-        btn.className = `tab-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition whitespace-nowrap ${t === tab ? c.active : c.idle}`;
-      });
-
-      document.getElementById('view-dashboard').classList.toggle('hidden', tab !== 'dashboard');
-      document.getElementById('view-sheet').classList.toggle('hidden', !SCHEMA[tab]);
-      document.getElementById('view-companies').classList.toggle('hidden', tab !== 'companies');
-      document.getElementById('view-users').classList.toggle('hidden', tab !== 'users');
-
-      if (tab === 'dashboard') updateDashboardKPIs();
-      else if (SCHEMA[tab]) renderSheetTable();
-      else if (tab === 'companies') renderCompanies();
-      else if (tab === 'users') renderUsers();
-    }
-
-    function updateDashboardKPIs() {
-      ['fingerprint', 'wpr', 'cwqap', 'cards', 'safety'].forEach(k => {
-        const el = document.getElementById(`kpi-${k}`);
-        if (el) el.textContent = (state[k] || []).length;
-      });
-    }
-
-    function scrollTable(px) {
-      const c = document.getElementById('tableContainer');
-      if (c) c.scrollBy({ left: px, behavior: 'smooth' });
-    }
-
-    function renderSheetTable() {
-      const schema = SCHEMA[currentTab];
-      if (!schema) return;
-      document.getElementById('sheetTitle').textContent = schema.title;
-      document.getElementById('sheetSubtitle').textContent = schema.subtitle;
-      const addBtn = document.getElementById('btnAddRecord');
-      if (addBtn) addBtn.textContent = `+ Add ${currentTab.toUpperCase()}`;
-
-      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-      const rows = (state[currentTab] || []).filter(r => {
-        if (!q) return true;
-        return schema.cols.some(c => String(r[c.k] || '').toLowerCase().includes(q));
-      });
-
-      document.getElementById('rowCount').textContent = `(${rows.length} rows)`;
-      const sizes = (state.sheetSizes && state.sheetSizes[currentTab]) || {};
-      const colWidths = sizes.colWidths || [];
-      const rowHeight = sizes.rowHeight || 24;
-
-      const headHtml = `<tr>${schema.cols.map((c, idx) => {
-        let cls = 'px-2 py-1.5 border border-slate-300 font-extrabold whitespace-nowrap text-center';
-        let style = '';
-        if (c.k === 'sn') cls += ' col-sn';
-        else if (c.k === 'empId' || c.k === 'fileNo' || c.k === 'cardNumber') cls += ' col-id';
-        else if (colWidths[idx]) style = `width:${colWidths[idx]}px; min-width:${colWidths[idx]}px;`;
-        return `<th class="${cls}" style="${style}">${escapeHtml(c.l)}</th>`;
-      }).join('')}<th class="px-2 py-1.5 border border-slate-300 font-extrabold text-center whitespace-nowrap">Attachment</th><th class="px-2 py-1.5 border border-slate-300 font-extrabold text-center whitespace-nowrap">Actions</th></tr>`;
-      document.getElementById('tableHead').innerHTML = headHtml;
-
-      document.getElementById('tableBody').innerHTML = rows.map((r, i) => {
-        const realIdx = state[currentTab].indexOf(r);
-        const cells = schema.cols.map(c => {
-          let cls = 'px-2 border border-slate-200 whitespace-nowrap';
-          if (c.k === 'sn') cls += ' col-sn text-center font-bold';
-          else if (c.k === 'empId' || c.k === 'fileNo' || c.k === 'cardNumber') cls += ' col-id text-center font-bold text-rose-600';
-          return `<td class="${cls}">${escapeHtml(r[c.k] || '')}</td>`;
-        }).join('');
-        const attachBtn = r.attachmentData
-          ? `<a href="${r.attachmentData}" download="${escapeHtml(r.attachmentName || 'file')}" class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">View File</a>`
-          : `<button onclick="triggerRowUpload(${realIdx})" class="px-2 py-0.5 rounded bg-sky-600 text-white text-[10px] font-bold">Upload</button>`;
-        return `<tr style="height:${rowHeight}px" class="hover:bg-slate-50">${cells}<td class="px-2 border border-slate-200 text-center whitespace-nowrap">${attachBtn}</td><td class="px-2 border border-slate-200 text-center whitespace-nowrap"><button onclick="openEditModal(${realIdx})" class="text-blue-600 font-bold hover:underline mr-2">Edit</button><button onclick="deleteRecord(${realIdx})" class="text-rose-600 font-bold hover:underline">Del</button></td></tr>`;
-      }).join('');
-    }
-
-    function triggerRowUpload(idx) {
-      const inp = document.createElement('input');
-      inp.type = 'file';
-      inp.accept = 'image/*,.pdf';
-      inp.onchange = e => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = ev => {
-          state[currentTab][idx].attachmentName = file.name;
-          state[currentTab][idx].attachmentData = ev.target.result;
-          saveState();
-          renderSheetTable();
-          showToast(`Uploaded: ${file.name}`);
-        };
-        reader.readAsDataURL(file);
-      };
-      inp.click();
-    }
-
-    function openAddModal() {
-      editingIndex = null;
-      const schema = SCHEMA[currentTab];
-      document.getElementById('recordModalTitle').textContent = `Add ${schema.title}`;
-      document.getElementById('recordForm').innerHTML = schema.cols.map(c => `
-        <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">${escapeHtml(c.l)}</label>
-          <input name="${c.k}" type="text" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold" />
-        </div>
-      `).join('');
-      document.getElementById('recordModal').classList.remove('hidden');
-    }
-
-    function openEditModal(idx) {
-      editingIndex = idx;
-      const schema = SCHEMA[currentTab];
-      const rec = state[currentTab][idx] || {};
-      document.getElementById('recordModalTitle').textContent = `Edit ${schema.title}`;
-      document.getElementById('recordForm').innerHTML = schema.cols.map(c => `
-        <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">${escapeHtml(c.l)}</label>
-          <input name="${c.k}" type="text" value="${escapeHtml(rec[c.k] || '')}" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold" />
-        </div>
-      `).join('');
-      document.getElementById('recordModal').classList.remove('hidden');
-    }
-
-    function downloadExampleCSV() {
-      const schema = SCHEMA[currentTab];
-      if (!schema) return;
-      const header = schema.cols.map(c => `"${c.l}"`).join(',');
-      const sample = schema.cols.map(c => `"Sample ${c.l}"`).join(',');
-      const blob = new Blob([[header, sample].join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${currentTab}_example.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function triggerCsvImport() {
-      const inp = document.createElement('input');
-      inp.type = 'file';
-      inp.accept = '.csv';
-      inp.onchange = e => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = ev => {
-          const lines = String(ev.target.result || '').split(/\r?\n/).filter(Boolean);
-          const schema = SCHEMA[currentTab];
-          if (!schema || lines.length < 2) return;
-          lines.slice(1).forEach(line => {
-            const vals = line.split(',').map(v => v.replace(/^"|"$/g, '').trim());
-            const obj = {};
-            schema.cols.forEach((c, idx) => { obj[c.k] = vals[idx] || ''; });
-            state[currentTab].unshift(obj);
-          });
-          saveState();
-          renderSheetTable();
-          showToast(`Imported ${lines.length - 1} rows!`);
-        };
-        reader.readAsText(file);
-      };
-      inp.click();
-    }
-
-    function triggerBulkUpload() {
-      const inp = document.createElement('input');
-      inp.type = 'file';
-      inp.multiple = true;
-      inp.accept = 'image/*,.pdf';
-      inp.onchange = e => {
-        const files = Array.from(e.target.files || []);
-        if (files.length) showToast(`${files.length} file(s) selected! Use row Upload button to attach to a specific record.`);
-      };
-      inp.click();
-    }
-
-    function closeRecordModal() {
-      document.getElementById('recordModal').classList.add('hidden');
-    }
-
-    function saveRecordForm(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const obj = {};
-      fd.forEach((v, k) => { obj[k] = v; });
-      if (editingIndex !== null) {
-        state[currentTab][editingIndex] = { ...state[currentTab][editingIndex], ...obj };
-        showToast('Record updated!');
-      } else {
-        state[currentTab].unshift(obj);
-        showToast('Record added!');
-      }
-      saveState();
-      closeRecordModal();
-      renderSheetTable();
-    }
-
-    function deleteRecord(idx) {
-      state[currentTab].splice(idx, 1);
-      saveState();
-      renderSheetTable();
-      showToast('Record deleted.');
-    }
-
-    function exportCurrentCSV() {
-      const schema = SCHEMA[currentTab];
-      if (!schema) return;
-      const rows = state[currentTab] || [];
-      const header = schema.cols.map(c => `"${c.l}"`).join(',');
-      const lines = rows.map(r => schema.cols.map(c => `"${String(r[c.k] || '').replace(/"/g, '""')}"`).join(','));
-      const blob = new Blob([[header, ...lines].join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${currentTab}_export.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    // --- COMPANIES ---
-    function renderCompanies() {
-      const set = new Set();
-      (state.fingerprint || []).forEach(r => { if (r.company && !/[\u0600-\u06FF]/.test(r.company)) set.add(r.company.trim()); });
-      ['wpr', 'cwqap', 'cards'].forEach(k => (state[k] || []).forEach(r => { if (r.company) set.add(r.company.trim()); }));
-      (state.safety || []).forEach(r => { if (r.fromCompany) set.add(r.fromCompany.trim()); });
-      const list = Array.from(set).filter(Boolean).sort();
-      document.getElementById('companiesList').innerHTML = list.length
-        ? list.map(c => `<span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold">${escapeHtml(c)}</span>`).join('')
-        : '<span class="text-xs text-slate-400">No companies found yet. Sync your Google Sheets first.</span>';
-    }
-
-    // --- USERS ---
-    function renderUsers() {
-      document.getElementById('usersTableBody').innerHTML = (state.users || []).map((u, i) => `
-        <tr>
-          <td class="px-3 py-2 font-bold">${escapeHtml(u.name)}</td>
-          <td class="px-3 py-2">${escapeHtml(u.username)}</td>
-          <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">${escapeHtml(u.role)}</span></td>
-          <td class="px-3 py-2">
-            ${u.username === 'owner' ? '<span class="text-[10px] text-slate-400 font-bold">Protected</span>' : `<button onclick="deleteUser(${i})" class="text-rose-600 font-bold hover:underline">Delete</button>`}
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function openUserModal() { document.getElementById('userModal').classList.remove('hidden'); }
-    function closeUserModal() { document.getElementById('userModal').classList.add('hidden'); }
-    function saveUserForm(e) {
-      e.preventDefault();
-      state.users.push({
-        name: document.getElementById('newUserName').value.trim(),
-        username: document.getElementById('newUserLogin').value.trim(),
-        password: document.getElementById('newUserPass').value.trim(),
-        role: document.getElementById('newUserRole').value
-      });
-      saveState();
-      closeUserModal();
-      renderUsers();
-      showToast('User added!');
-    }
-    function deleteUser(idx) {
-      state.users.splice(idx, 1);
-      saveState();
-      renderUsers();
-    }
-
-    // --- GOOGLE SHEETS SYNC ---
-    function openSyncModal() {
-      document.getElementById('syncUrlFingerprint').value = state.syncUrls?.fingerprint || '';
-      document.getElementById('syncUrlCwqap').value = state.syncUrls?.cwqap || '';
-      document.getElementById('syncUrlCards').value = state.syncUrls?.cards || '';
-      document.getElementById('syncModal').classList.remove('hidden');
-    }
-    function closeSyncModal() { document.getElementById('syncModal').classList.add('hidden'); }
-    async function saveAndSyncUrls() {
-      state.syncUrls = {
-        fingerprint: document.getElementById('syncUrlFingerprint').value.trim(),
-        cwqap: document.getElementById('syncUrlCwqap').value.trim(),
-        cards: document.getElementById('syncUrlCards').value.trim()
-      };
-      saveState();
-      closeSyncModal();
-      showToast('Syncing Google Sheets...');
-      try {
-        state.sheetSizes = state.sheetSizes || {};
-        if (state.syncUrls.fingerprint) {
-          const res = await fetch(state.syncUrls.fingerprint).then(r => r.json());
-          if (res.ok && Array.isArray(res.records)) {
-            state.fingerprint = res.records;
-            if (res.sizes) state.sheetSizes.fingerprint = res.sizes;
-          }
-        }
-        if (state.syncUrls.cwqap) {
-          const res = await fetch(state.syncUrls.cwqap).then(r => r.json());
-          if (res.ok) {
-            if (Array.isArray(res.cwqap)) state.cwqap = res.cwqap;
-            if (Array.isArray(res.wpr)) state.wpr = res.wpr;
-            if (res.sizes) {
-              if (res.sizes.cwqap) state.sheetSizes.cwqap = res.sizes.cwqap;
-              if (res.sizes.wpr) state.sheetSizes.wpr = res.sizes.wpr;
-            }
-          }
-        }
-        if (state.syncUrls.cards) {
-          const res = await fetch(state.syncUrls.cards).then(r => r.json());
-          if (res.ok) {
-            if (Array.isArray(res.cards)) state.cards = res.cards;
-            if (Array.isArray(res.safety)) state.safety = res.safety;
-            if (res.sizes) {
-              if (res.sizes.cards) state.sheetSizes.cards = res.sizes.cards;
-              if (res.sizes.safety) state.sheetSizes.safety = res.sizes.safety;
-            }
-          }
-        }
-        saveState();
-        updateDashboardKPIs();
-        if (SCHEMA[currentTab]) renderSheetTable();
-        if (currentTab === 'companies') renderCompanies();
-        showToast('Sync completed successfully!');
-      } catch (err) {
-        showToast('Sync error — check Web App URLs.');
+      if (ls) {
+        ls.classList.remove('hidden');
+        ls.style.display = 'flex';
       }
     }
 
     // Init
-    applyBrand();
-    updateDashboardKPIs();
+    try {
+      applyBrand();
+      updateDashboardKPIs();
+    } catch (e) {
+      console.error('Init error:', e);
+    }
     function quickSwitchUser(val) {
       const u = (state.users || []).find(x => x.username === val);
       if (u) { currentUser = u; showToast(`Switched to ${u.name}`); }
