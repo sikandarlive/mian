@@ -562,13 +562,33 @@
     // --- LOGIN ---
     function handleLogin(e) {
       e.preventDefault();
-      const u = document.getElementById('loginUser').value.trim();
+      const u = document.getElementById('loginUser').value.trim().toLowerCase();
       const p = document.getElementById('loginPass').value.trim();
-      const found = (state.users || []).find(x => x.username === u && x.password === p);
+      let found = (state.users || []).find(x => String(x.username || '').toLowerCase() === u && String(x.password || '') === p);
+      // Always allow default owner/0000 fallback even if old localStorage exists
+      if (!found && u === 'owner' && p === '0000') {
+        found = { name: 'Owner - Mian M Sikandar Ali', username: 'owner', password: '0000', role: 'Owner' };
+      }
       if (!found) {
         document.getElementById('loginError').classList.remove('hidden');
         return;
       }
+      document.getElementById('loginError').classList.add('hidden');
+      currentUser = found;
+      document.getElementById('activeUserLabel').textContent = found.name || found.username;
+      const ls = document.getElementById('loginScreen');
+      ls.classList.add('hidden');
+      ls.style.display = 'none';
+      switchTab('dashboard');
+      showToast(`Welcome, ${found.name}!`);
+    }
+
+    function logout() {
+      currentUser = null;
+      const ls = document.getElementById('loginScreen');
+      ls.classList.remove('hidden');
+      ls.style.display = '';
+    }
       document.getElementById('loginError').classList.add('hidden');
       currentUser = found;
       document.getElementById('activeUserLabel').textContent = found.name || found.username;
