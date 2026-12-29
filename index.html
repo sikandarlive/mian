@@ -346,16 +346,17 @@
         <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
           <label class="block font-bold text-slate-800 mb-2">Allowed Sheets / Tabs</label>
           <div class="grid grid-cols-2 gap-1.5 text-[11px] font-semibold text-slate-700">
-            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="dashboard" checked /> Dashboard</label>
-            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="fingerprint" checked /> Fingerprint</label>
-            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="wpr" checked /> WPR</label>
-            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="cwqap" checked /> CWQAP</label>
-            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="cards" checked /> Cards</label>
-            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="safety" checked /> Safety</label>
-            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="companies" /> Companies &amp; Dropdowns</label>
-            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="users" /> Users &amp; Permissions</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="dashboard" checked onchange="renderUserSheetColPerms()" /> Dashboard</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="fingerprint" checked onchange="renderUserSheetColPerms()" /> Fingerprint</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="wpr" checked onchange="renderUserSheetColPerms()" /> WPR</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="cwqap" checked onchange="renderUserSheetColPerms()" /> CWQAP</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="cards" checked onchange="renderUserSheetColPerms()" /> Cards</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="safety" checked onchange="renderUserSheetColPerms()" /> Safety</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="companies" onchange="renderUserSheetColPerms()" /> Companies &amp; Dropdowns</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="users" onchange="renderUserSheetColPerms()" /> Users &amp; Permissions</label>
           </div>
         </div>
+        <div id="userSheetColPermsBox" class="border border-blue-200 rounded-xl p-3 bg-blue-50/50 space-y-2"></div>
         <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
           <label class="block font-bold text-slate-800 mb-2">Action Permissions</label>
           <div class="flex flex-wrap gap-3 text-[11px] font-semibold text-slate-700">
@@ -476,6 +477,7 @@
       if (vComp) vComp.classList.toggle('hidden', tab !== 'companies');
       if (vUsers) vUsers.classList.toggle('hidden', tab !== 'users');
       if (tab === 'users') renderUsers();
+      if (tab === 'companies') renderCompanies();
       if (SCHEMA[tab]) {
         const st = document.getElementById('sheetTitle');
         const ss = document.getElementById('sheetSubtitle');
@@ -498,12 +500,22 @@
       `).join('');
     }
 
-    function deleteUser(idx) {
-      if (!state.users || !state.users[idx] || state.users[idx].username === 'owner') return;
-      state.users.splice(idx, 1);
-      saveState();
-      renderUsers();
-      showToast('User removed.');
+    function renderCompanies() {
+      const box = document.getElementById('companiesList');
+      if (!box) return;
+      const set = new Set();
+      ['fingerprint', 'wpr', 'cwqap', 'cards', 'safety'].forEach(k => {
+        (state[k] || []).forEach(r => {
+          const c = String(r.company || r.companyName || r.fromCompany || '').trim();
+          if (c && !/[\u0600-\u06FF]/.test(c)) set.add(c);
+        });
+      });
+      const list = Array.from(set).sort();
+      if (list.length === 0) {
+        box.innerHTML = '<span class="text-xs text-slate-500 font-semibold">No companies found yet. Click "Sync Google Sheets" first.</span>';
+        return;
+      }
+      box.innerHTML = list.map(c => `<span class="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold">${escapeHtml(c)}</span>`).join('');
     }
 
     // Helper: Detect direct Google Sheet URL and extract Sheet ID
@@ -803,6 +815,85 @@
       const m = document.getElementById('userModal');
       m.classList.remove('hidden');
       m.style.display = 'flex';
+      renderUserSheetColPerms();
+    }
+
+    const SHEET_COL_DEFS = {
+      fingerprint: ['sn', 'empId', 'name', 'arabicName', 'company', 'basma', 'hiredDate', 'iqama', 'mobile', 'position', 'email'],
+      wpr: ['courseDate', 'examDate', 'fileNo', 'name', 'iqama', 'mobile', 'poNo', 'email', 'company', 'nationality', 'trainer', 'resultStatus'],
+      cwqap: ['date', 'fileNo', 'name', 'iqama', 'mobile', 'supervisor', 'examCode', 'time', 'occupation', 'nationality', 'company', 'trainingStatus', 'result', 'remarks'],
+      cards: ['receivingDate', 'name', 'iqama', 'cardStatus', 'payment', 'company', 'card', 'issuedDate', 'scanCopy', 'receiver', 'poNo'],
+      safety: ['cardNumber', 'name', 'iqama', 'nationality', 'fromCompany', 'course', 'trainer', 'idIssuedDate', 'idExpiryDate', 'grade', 'status', 'mobile', 'email']
+    };
+
+    function renderUserSheetColPerms() {
+      const box = document.getElementById('userSheetColPermsBox');
+      if (!box) return;
+      const checkedSheets = Array.from(document.querySelectorAll('.user-perm-tab:checked'))
+        .map(cb => cb.value)
+        .filter(v => SHEET_COL_DEFS[v]);
+
+      if (checkedSheets.length === 0) {
+        box.innerHTML = '<div class="text-[11px] font-bold text-slate-500">Select any sheet above to set column edit permissions.</div>';
+        return;
+      }
+
+      box.innerHTML = `<div class="text-[11px] font-extrabold text-blue-900">Sheet Column Edit Permissions</div>` +
+        checkedSheets.map(sheet => `
+          <div class="bg-white border border-slate-200 rounded-lg p-2 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold uppercase text-slate-800">${sheet}</span>
+              <label class="flex items-center gap-1 text-[10px] font-bold text-emerald-700 cursor-pointer">
+                <input type="checkbox" class="sheet-full-edit" data-sheet="${sheet}" checked onchange="toggleSheetColCheckboxes('${sheet}', this.checked)" /> Full Edit (All Columns)
+              </label>
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-1" id="cols-wrap-${sheet}">
+              ${SHEET_COL_DEFS[sheet].map(col => `
+                <label class="flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-semibold text-slate-700">
+                  <input type="checkbox" class="sheet-col-perm" data-sheet="${sheet}" value="${col}" checked /> ${col}
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+    }
+
+    function toggleSheetColCheckboxes(sheet, checked) {
+      document.querySelectorAll(`.sheet-col-perm[data-sheet="${sheet}"]`).forEach(cb => {
+        cb.checked = checked;
+      });
+    }
+
+    function closeUserModal() {
+      const m = document.getElementById('userModal');
+      m.classList.add('hidden');
+      m.style.display = 'none';
+    }
+
+    function saveUserForm(e) {
+      e.preventDefault();
+      const name = document.getElementById('newUserName').value.trim();
+      const username = document.getElementById('newUserLogin').value.trim().toLowerCase();
+      const password = document.getElementById('newUserPass').value.trim();
+      const role = document.getElementById('newUserRole').value;
+      const allowedTabs = Array.from(document.querySelectorAll('.user-perm-tab:checked')).map(cb => cb.value);
+      const perms = {
+        canAdd: document.getElementById('permCanAdd').checked,
+        canEdit: document.getElementById('permCanEdit').checked,
+        canDelete: document.getElementById('permCanDelete').checked
+      };
+      const sheetPermissions = {};
+      allowedTabs.filter(t => SHEET_COL_DEFS[t]).forEach(sheet => {
+        const fullCb = document.querySelector(`.sheet-full-edit[data-sheet="${sheet}"]`);
+        const cols = Array.from(document.querySelectorAll(`.sheet-col-perm[data-sheet="${sheet}"]:checked`)).map(cb => cb.value);
+        sheetPermissions[sheet] = { fullEdit: fullCb ? fullCb.checked : true, columns: cols };
+      });
+      if (!state.users) state.users = [];
+      state.users.push({ name, username, password, role, allowedTabs, perms, sheetPermissions });
+      saveState();
+      closeUserModal();
+      if (typeof renderUsers === 'function') renderUsers();
+      showToast(`User "${name}" added with sheet & column permissions!`);
     }
 
     function closeUserModal() {
