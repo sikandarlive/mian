@@ -13,6 +13,7 @@
     .custom-scroll::-webkit-scrollbar-thumb { background: #64748b; border-radius: 6px; }
     .custom-scroll::-webkit-scrollbar-thumb:hover { background: #334155; }
     table th, table td { border: 1px solid #94a3b8; }
+    .col-compact { width: 1%; white-space: nowrap; }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
@@ -51,17 +52,18 @@
     <div class="px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand -->
       <div class="flex items-center gap-3">
-        <div id="brandLogoCircle" class="w-11 h-11 rounded-full bg-blue-900 text-white flex items-center justify-center font-extrabold text-xs tracking-tight shadow shrink-0">
-          THIEP
+        <div id="brandLogoWrap" class="w-11 h-11 rounded-full bg-blue-900 text-white flex items-center justify-center font-extrabold text-xs tracking-tight shadow shrink-0 overflow-hidden transition-all">
+          <span id="brandLogoText">THIEP</span>
+          <img id="brandLogoImg" src="" alt="Logo" class="hidden w-full h-full object-cover" />
         </div>
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 id="brandTitle" class="text-lg font-extrabold text-blue-900 leading-tight">THIEP Data Portal</h1>
-            <button onclick="editLogoTitle()" class="px-2 py-0.5 text-[11px] font-bold border border-slate-300 rounded bg-slate-50 hover:bg-slate-100 text-slate-700">
+            <h1 id="brandTitle" class="text-lg font-extrabold text-blue-900 leading-tight transition-all">THIEP Data Portal</h1>
+            <button onclick="openBrandModal()" class="px-2 py-0.5 text-[11px] font-bold border border-slate-300 rounded bg-slate-50 hover:bg-slate-100 text-slate-700">
               Edit Logo / Title
             </button>
           </div>
-          <p id="brandSubtitle" class="text-[11px] font-semibold text-blue-600 leading-tight">
+          <p id="brandSubtitle" class="text-[11px] font-semibold text-blue-600 leading-tight transition-all">
             Technical Higher Institute For Engineering &amp; Petroleum — Dammam
           </p>
         </div>
@@ -347,55 +349,55 @@
               <input type="checkbox" class="u-sheet w-3.5 h-3.5 accent-teal-600" value="fingerprint" />
               <span>Fingerprint</span>
             </label>
-            <label class="flex items-center gap-1.5 cursor-pointer">
-              <input type="checkbox" class="u-sheet w-3.5 h-3.5 accent-indigo-600" value="wpr" />
-              <span>WPR</span>
-            </label>
-            <label class="flex items-center gap-1.5 cursor-pointer">
-              <input type="checkbox" class="u-sheet w-3.5 h-3.5 accent-emerald-600" value="cwqap" />
-              <span>CWQAP</span>
-            </label>
-            <label class="flex items-center gap-1.5 cursor-pointer">
-              <input type="checkbox" class="u-sheet w-3.5 h-3.5 accent-sky-600" value="cards" />
-              <span>Cards</span>
-            </label>
-            <label class="flex items-center gap-1.5 cursor-pointer">
-              <input type="checkbox" class="u-sheet w-3.5 h-3.5 accent-rose-600" value="safety" />
-              <span>Safety</span>
-            </label>
-            <label class="flex items-center gap-1.5 cursor-pointer">
-              <input type="checkbox" class="u-sheet w-3.5 h-3.5 accent-amber-600" value="companies" />
-              <span>Companies</span>
-            </label>
-            <label class="flex items-center gap-1.5 cursor-pointer">
-              <input type="checkbox" class="u-sheet w-3.5 h-3.5 accent-pink-600" value="users" />
-              <span>Users &amp; Permissions</span>
-            </label>
+  <!-- BRAND / LOGO EDITOR MODAL -->
+  <div id="brandModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-300">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50 rounded-t-2xl">
+        <h3 class="text-sm font-extrabold text-slate-900">Edit Logo, Title &amp; Banner Size</h3>
+        <button onclick="closeBrandModal()" class="text-slate-500 hover:text-slate-900 text-xl font-bold px-2">&times;</button>
+      </div>
+      <form onsubmit="saveBrandForm(event)" class="p-5 space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Portal Title</label>
+          <input id="bTitleInput" type="text" required
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-blue-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Subtitle</label>
+          <input id="bSubInput" type="text"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-blue-500 outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Logo Short Text</label>
+            <input id="bLogoTextInput" type="text" maxlength="8"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Logo &amp; Banner Size</label>
+            <select id="bSizeSelect" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+              <option value="sm">Small (Compact)</option>
+              <option value="md">Normal (Default)</option>
+              <option value="lg">Large (Big Banner)</option>
+            </select>
           </div>
         </div>
-
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Upload Logo Image (Optional)</label>
+          <input id="bLogoFileInput" type="file" accept="image/*" onchange="previewBrandLogo(event)"
+            class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
+          <div class="mt-2 flex items-center gap-3">
+            <img id="bLogoPreview" src="" alt="Preview" class="hidden w-12 h-12 rounded-full object-cover border border-slate-300" />
+            <button type="button" onclick="removeBrandLogo()" class="text-[11px] font-bold text-rose-600 hover:underline">
+              Remove Uploaded Logo
+            </button>
+          </div>
+        </div>
         <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeUserModal()" class="px-4 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-100">Cancel</button>
-          <button type="submit" class="px-5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">Save User</button>
+          <button type="button" onclick="closeBrandModal()" class="px-4 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-5 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow">Save Changes</button>
         </div>
       </form>
-    </div>
-  </div>
-
-  <!-- ADD / EDIT / VIEW RECORD MODAL -->
-  <div id="recordModal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl border border-slate-300 max-h-[90vh] flex flex-col">
-      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50 rounded-t-2xl">
-        <h3 id="recordModalTitle" class="text-sm font-extrabold text-slate-900">Record Details</h3>
-        <button onclick="closeRecordModal()" class="text-slate-500 hover:text-slate-900 text-xl font-bold px-2">&times;</button>
-      </div>
-      <div class="p-5 overflow-y-auto custom-scroll">
-        <form id="recordForm" onsubmit="saveRecordForm(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></form>
-      </div>
-      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 rounded-b-2xl flex justify-end gap-2">
-        <button type="button" onclick="closeRecordModal()" class="px-4 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-100">Close</button>
-        <button id="saveRecordBtn" type="submit" form="recordForm" class="px-5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">Save Record</button>
-      </div>
     </div>
   </div>
 
@@ -570,6 +572,20 @@
     let currentTab = 'cwqap';
     let editingIndex = -1;
     let editingUserIndex = -1;
+    const BRAND_KEY = 'thiep_portal_brand_v1';
+    let brandSettings = {
+      title: 'THIEP Data Portal',
+      subtitle: 'Technical Higher Institute For Engineering & Petroleum — Dammam',
+      logoText: 'THIEP',
+      logoImg: '',
+      size: 'md'
+    };
+    let tempBrandImg = '';
+
+    try {
+      const savedBrand = JSON.parse(localStorage.getItem(BRAND_KEY) || '{}');
+      if (savedBrand && savedBrand.title) brandSettings = { ...brandSettings, ...savedBrand };
+    } catch (e) {}
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
@@ -637,9 +653,90 @@
     function switchActiveUser(val) { showToast(`Switched to: ${val.toUpperCase()}`); }
     function switchUserPrompt() { logout(); }
 
-    function editLogoTitle() {
-      const newTitle = prompt('Enter Portal Title:', document.getElementById('brandTitle').textContent);
-      if (newTitle && newTitle.trim()) document.getElementById('brandTitle').textContent = newTitle.trim();
+    function applyBrandSettings() {
+      const wrap = document.getElementById('brandLogoWrap');
+      const txt = document.getElementById('brandLogoText');
+      const img = document.getElementById('brandLogoImg');
+      const title = document.getElementById('brandTitle');
+      const sub = document.getElementById('brandSubtitle');
+      if (!wrap || !title) return;
+
+      title.textContent = brandSettings.title || 'THIEP Data Portal';
+      sub.textContent = brandSettings.subtitle || '';
+      txt.textContent = brandSettings.logoText || 'THIEP';
+
+      if (brandSettings.logoImg) {
+        img.src = brandSettings.logoImg;
+        img.classList.remove('hidden');
+        txt.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        txt.classList.remove('hidden');
+      }
+
+      const sizes = {
+        sm: { logo: 'w-8 h-8 text-[10px]', title: 'text-sm', sub: 'text-[10px]' },
+        md: { logo: 'w-11 h-11 text-xs', title: 'text-lg', sub: 'text-[11px]' },
+        lg: { logo: 'w-16 h-16 text-sm', title: 'text-2xl', sub: 'text-xs' }
+      };
+      const s = sizes[brandSettings.size] || sizes.md;
+      wrap.className = `${s.logo} rounded-full bg-blue-900 text-white flex items-center justify-center font-extrabold tracking-tight shadow shrink-0 overflow-hidden transition-all`;
+      title.className = `${s.title} font-extrabold text-blue-900 leading-tight transition-all`;
+      sub.className = `${s.sub} font-semibold text-blue-600 leading-tight transition-all`;
+    }
+
+    function openBrandModal() {
+      document.getElementById('bTitleInput').value = brandSettings.title || '';
+      document.getElementById('bSubInput').value = brandSettings.subtitle || '';
+      document.getElementById('bLogoTextInput').value = brandSettings.logoText || 'THIEP';
+      document.getElementById('bSizeSelect').value = brandSettings.size || 'md';
+      tempBrandImg = brandSettings.logoImg || '';
+      const prev = document.getElementById('bLogoPreview');
+      if (tempBrandImg) {
+        prev.src = tempBrandImg;
+        prev.classList.remove('hidden');
+      } else {
+        prev.classList.add('hidden');
+      }
+      document.getElementById('brandModal').classList.remove('hidden');
+    }
+
+    function closeBrandModal() {
+      document.getElementById('brandModal').classList.add('hidden');
+    }
+
+    function previewBrandLogo(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        tempBrandImg = ev.target.result;
+        const prev = document.getElementById('bLogoPreview');
+        prev.src = tempBrandImg;
+        prev.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeBrandLogo() {
+      tempBrandImg = '';
+      document.getElementById('bLogoFileInput').value = '';
+      document.getElementById('bLogoPreview').classList.add('hidden');
+    }
+
+    function saveBrandForm(e) {
+      e.preventDefault();
+      brandSettings = {
+        title: document.getElementById('bTitleInput').value.trim() || 'THIEP Data Portal',
+        subtitle: document.getElementById('bSubInput').value.trim(),
+        logoText: document.getElementById('bLogoTextInput').value.trim() || 'THIEP',
+        logoImg: tempBrandImg,
+        size: document.getElementById('bSizeSelect').value || 'md'
+      };
+      try { localStorage.setItem(BRAND_KEY, JSON.stringify(brandSettings)); } catch (err) {}
+      applyBrandSettings();
+      closeBrandModal();
+      showToast('Logo, Title & Banner size saved!');
     }
 
     // TABS
@@ -880,10 +977,15 @@
 
       document.getElementById('tableCountBadge').textContent = `(${rows.length} row${rows.length === 1 ? '' : 's'})`;
 
+      const compactKeys = new Set(['sn', 'name', 'empId', 'fileNo']);
       document.getElementById('tableHead').innerHTML = '<tr>' +
-        schema.cols.map(c => `<th class="px-3 py-2.5 whitespace-nowrap">${escapeHtml(c.l)}</th>`).join('') +
-        '<th class="px-3 py-2.5 whitespace-nowrap">ATTACHMENT</th>' +
-        '<th class="px-3 py-2.5 whitespace-nowrap">ACTIONS</th>' +
+        schema.cols.map(c => {
+          const isNarrow = compactKeys.has(c.k);
+          const pad = isNarrow ? 'px-2 py-1.5 col-compact' : 'px-2.5 py-1.5';
+          return `<th class="${pad} whitespace-nowrap">${escapeHtml(c.l)}</th>`;
+        }).join('') +
+        '<th class="px-2 py-1.5 whitespace-nowrap col-compact">ATTACHMENT</th>' +
+        '<th class="px-2 py-1.5 whitespace-nowrap col-compact">ACTIONS</th>' +
         '</tr>';
 
       const tbody = document.getElementById('tableBody');
@@ -900,18 +1002,20 @@
         const tds = schema.cols.map(c => {
           const val = r[c.k] || '';
           const cls = c.k === 'fileNo' ? 'text-red-600' : 'text-slate-900';
-          return `<td class="px-3 py-2 whitespace-nowrap ${cls}">${escapeHtml(val)}</td>`;
+          const isNarrow = compactKeys.has(c.k);
+          const pad = isNarrow ? 'px-2 py-1 col-compact' : 'px-2.5 py-1';
+          return `<td class="${pad} whitespace-nowrap leading-tight ${cls}">${escapeHtml(val)}</td>`;
         }).join('');
         return `<tr class="hover:bg-blue-50/40">
           ${tds}
-          <td class="px-2 py-1.5 whitespace-nowrap">
-            <button onclick="showToast('Attachment upload ready for row ${i + 1}')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-[11px] font-bold">Upload</button>
+          <td class="px-1.5 py-0.5 whitespace-nowrap col-compact">
+            <button onclick="showToast('Attachment upload ready for row ${i + 1}')" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-[10px] font-bold">Upload</button>
           </td>
-          <td class="px-2 py-1.5 whitespace-nowrap">
+          <td class="px-1.5 py-0.5 whitespace-nowrap col-compact">
             <div class="inline-flex gap-1">
-              <button onclick="openRecordModal(${i}, true)" class="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold">View</button>
-              <button onclick="openRecordModal(${i}, false)" class="px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold">Edit</button>
-              <button onclick="deleteRecord(${i})" class="px-2.5 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 text-[11px] font-bold">Del</button>
+              <button onclick="openRecordModal(${i}, true)" class="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold">View</button>
+              <button onclick="openRecordModal(${i}, false)" class="px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold">Edit</button>
+              <button onclick="deleteRecord(${i})" class="px-2 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 text-[10px] font-bold">Del</button>
             </div>
           </td>
         </tr>`;
@@ -1078,6 +1182,7 @@
     }
 
     checkAuth();
+    applyBrandSettings();
     syncUserDropdown();
     openTab('cwqap');
     if (sessionStorage.getItem(AUTH_KEY) === '1') syncAllFromGoogleSheets(false);
