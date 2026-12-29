@@ -669,8 +669,12 @@
         document.getElementById('companiesView').classList.remove('hidden');
         const set = new Set();
         const ignoreHeaders = ['company name', 'from company', 'company'];
-        Object.values(state).forEach(arr => arr.forEach(r => {
-          [r.company, r.companyName, r.fromCompany].forEach(val => {
+        Object.entries(state).forEach(([sheetKey, arr]) => arr.forEach(r => {
+          // Fingerprint sheet mein Company Name 'position' key ke andar mapped hai (company mein Arabic Name hai)
+          const fields = sheetKey === 'fingerprint'
+            ? [r.position]
+            : [r.company, r.companyName, r.fromCompany];
+          fields.forEach(val => {
             const c = String(val || '').trim();
             if (c && !ignoreHeaders.includes(c.toLowerCase())) set.add(c);
           });
