@@ -592,7 +592,8 @@
       }
       document.getElementById('loginError').classList.add('hidden');
       currentUser = found;
-      document.getElementById('activeUserLabel').textContent = found.name || found.username;
+      const sel = document.getElementById('switchUserSelect');
+      if (sel) sel.value = found.username;
       const ls = document.getElementById('loginScreen');
       ls.classList.add('hidden');
       ls.style.display = 'none';
