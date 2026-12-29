@@ -329,177 +329,221 @@
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">Password</label>
-            <input id="newUserPass" type="password" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+            <input id="newUserPass" type="text" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
           </div>
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">Role</label>
           <select id="newUserRole" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold">
-            <option value="Admin">Admin</option>
+            <option value="Admin">Admin / Editor</option>
             <option value="Staff">Staff</option>
-            <option value="Viewer">Viewer</option>
+            <option value="Viewer">Viewer (Read Only)</option>
           </select>
         </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Allowed Sheets / Tabs</label>
-          <div class="grid grid-cols-2 gap-1.5 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-            <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" class="user-perm-tab" value="dashboard" checked /> Dashboard</label>
-            <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" class="user-perm-tab" value="fingerprint" checked /> Fingerprint</label>
-            <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" class="user-perm-tab" value="wpr" checked /> WPR</label>
-            <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" class="user-perm-tab" value="cwqap" checked /> CWQAP</label>
-            <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" class="user-perm-tab" value="cards" checked /> Cards</label>
-            <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" class="user-perm-tab" value="safety" checked /> Safety</label>
-            <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" class="user-perm-tab" value="companies" /> Companies</label>
-            <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" class="user-perm-tab" value="users" /> Users</label>
+        <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <label class="block font-bold text-slate-800 mb-2">Allowed Sheets / Tabs</label>
+          <div class="grid grid-cols-2 gap-1.5 text-[11px] font-semibold text-slate-700">
+            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="dashboard" checked /> Dashboard</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="fingerprint" checked /> Fingerprint</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="wpr" checked /> WPR</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="cwqap" checked /> CWQAP</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="cards" checked /> Cards</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="safety" checked /> Safety</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="companies" /> Companies &amp; Dropdowns</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" class="user-perm-tab" value="users" /> Users &amp; Permissions</label>
           </div>
         </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Action Permissions</label>
-          <div class="flex flex-wrap gap-3 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-            <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" id="permCanAdd" checked /> Can Add</label>
-            <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" id="permCanEdit" checked /> Can Edit</label>
-            <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" id="permCanDelete" /> Can Delete</label>
+        <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <label class="block font-bold text-slate-800 mb-2">Action Permissions</label>
+          <div class="flex flex-wrap gap-3 text-[11px] font-semibold text-slate-700">
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="permCanAdd" checked /> Can Add</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="permCanEdit" checked /> Can Edit</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="permCanDelete" /> Can Delete</label>
           </div>
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeUserModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 font-bold">Cancel</button>
-          <button type="submit" class="px-4 py-1.5 rounded-lg bg-blue-700 text-white font-bold">Save User</button>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeUserModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold">Save User</button>
         </div>
       </form>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'thiep_portal_state_v2';
+    // Helper: Detect direct Google Sheet URL and extract Sheet ID
+    function extractGoogleSheetId(url) {
+      const m = String(url || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      return m ? m[1] : null;
+    }
 
-    const SCHEMA = {
-      fingerprint: {
-        title: 'Fingerprint (Data Sheet 2023-2026)',
-        subtitle: 'Employee ID, English & Arabic Name, Company, Basma, Hired Date, National ID & Mobile.',
-        cols: [
-          { k: 'sn', l: 'S/N', compact: true },
-          { k: 'empId', l: 'Employee ID', compact: true },
-          { k: 'name', l: 'English Name' },
-          { k: 'arabicName', l: 'Arabic Name' },
-          { k: 'company', l: 'Company Name' },
-          { k: 'basma', l: 'Basma Status' },
-          { k: 'hiredDate', l: 'Hired Date' },
-          { k: 'iqama', l: 'National ID' },
-          { k: 'mobile', l: 'Mobile No:' },
-          { k: 'position', l: 'Position' },
-          { k: 'email', l: 'Email' },
-          { k: 'emptyBox', l: 'Empty Box' }
-        ]
-      },
-      wpr: {
-        title: 'WPR Sheet',
-        subtitle: 'Course Date, Exam Date, File No, Name, Iqama, Mobile, Company & Trainer.',
-        cols: [
-          { k: 'fileNo', l: 'File No', compact: true },
-          { k: 'courseDate', l: 'Course Date' },
-          { k: 'examDate', l: 'Exam Date' },
-          { k: 'name', l: 'Name' },
-          { k: 'iqama', l: 'Iqama' },
-          { k: 'mobile', l: 'Mobile' },
-          { k: 'poNo', l: 'PO No' },
-          { k: 'email', l: 'Email' },
-          { k: 'company', l: 'Company' },
-          { k: 'nationality', l: 'Nationality' },
-          { k: 'trainer', l: 'Trainer' },
-          { k: 'resultStatus', l: 'Result Status' }
-        ]
-      },
-      cwqap: {
-        title: 'CWQAP Sheet',
-        subtitle: 'CWQAP registration, exam schedule, occupation, company & results.',
-        cols: [
-          { k: 'fileNo', l: 'File No', compact: true },
-          { k: 'date', l: 'Date' },
-          { k: 'name', l: 'Name' },
-          { k: 'iqama', l: 'Iqama' },
-          { k: 'mobile', l: 'Mobile' },
-          { k: 'supervisor', l: 'Supervisor' },
-          { k: 'examCode', l: 'Exam Code' },
-          { k: 'time', l: 'Time' },
-          { k: 'occupation', l: 'Occupation' },
-          { k: 'nationality', l: 'Nationality' },
-          { k: 'company', l: 'Company' },
-          { k: 'trainingStatus', l: 'Training Status' },
-          { k: 'result', l: 'Result' },
-          { k: 'remarks', l: 'Remarks' }
-        ]
-      },
-      cards: {
-        title: 'Cards Sheet',
-        subtitle: 'ID card printing, payment & delivery records.',
-        cols: [
-          { k: 'receivingDate', l: 'Receiving Date' },
-          { k: 'name', l: 'Name' },
-          { k: 'iqama', l: 'ID / Iqama No' },
-          { k: 'cardStatus', l: 'Card Status' },
-          { k: 'payment', l: 'Payment' },
-          { k: 'company', l: 'Company Name' },
-          { k: 'card', l: 'Card' },
-          { k: 'issuedDate', l: 'Issued Date' },
-          { k: 'scanCopy', l: 'Scan Copy No' },
-          { k: 'receiver', l: 'Receiver' },
-          { k: 'poNo', l: 'PO No' }
-        ]
-      },
-      safety: {
-        title: 'Safety Sheet',
-        subtitle: 'Safety courses, trainers, certificates & card expiry tracking.',
-        cols: [
-          { k: 'cardNumber', l: 'Card No', compact: true },
-          { k: 'name', l: 'Name' },
-          { k: 'iqama', l: 'Iqama' },
-          { k: 'nationality', l: 'Nationality' },
-          { k: 'fromCompany', l: 'From Company' },
-          { k: 'course', l: 'Course' },
-          { k: 'trainer', l: 'Trainer' },
-          { k: 'idIssuedDate', l: 'Issued Date' },
-          { k: 'idExpiryDate', l: 'Expiry Date' },
-          { k: 'grade', l: 'Grade' },
-          { k: 'status', l: 'Status' },
-          { k: 'mobile', l: 'Mobile' },
-          { k: 'email', l: 'Email' }
-        ]
+    // Helper: Simple CSV line parser (handles quoted commas)
+    function parseCsvRows(csvText) {
+      const rows = [];
+      let row = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < csvText.length; i++) {
+        const ch = csvText[i];
+        const next = csvText[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cur += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { cur += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ',') { row.push(cur.trim()); cur = ''; }
+          else if (ch === '\n') { row.push(cur.trim()); rows.push(row); row = []; cur = ''; }
+          else if (ch !== '\r') { cur += ch; }
+        }
       }
-    };
+      if (cur.length > 0 || row.length > 0) { row.push(cur.trim()); rows.push(row); }
+      return rows;
+    }
 
-    const defaultState = {
-      brand: {
-        title: 'THIEP Data Portal',
-        subtitle: 'Technical Higher Institute For Engineering & Petroleum — Dammam',
-        logoText: 'THIEP',
-        logoImg: '',
-        size: 'md'
-      },
-      syncUrls: { fingerprint: '', cwqap: '', cards: '' },
-      users: [
-        { name: 'Owner - Mian M Sikandar Ali', username: 'owner', password: '0000', role: 'Owner' }
-      ],
-      fingerprint: [],
-      wpr: [],
-      cwqap: [],
-      cards: [],
-      safety: []
-    };
+    // Helper: Fetch a specific tab from a direct Google Sheet URL as CSV rows
+    async function fetchDirectSheetCsv(sheetId, sheetName) {
+      const gvizUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
+      const res = await fetch(gvizUrl);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const text = await res.text();
+      return parseCsvRows(text);
+    }
 
-    let state = loadState();
-    let currentTab = 'dashboard';
-    let currentUser = null;
-    let editingIndex = null;
-    let pendingLogoData = '';
+    // Reliable Google Sheets Sync (Supports BOTH Direct Sheet Links AND Apps Script /exec URLs)
+    async function saveAndSyncUrls() {
+      state.syncUrls = {
+        fingerprint: (document.getElementById('syncUrlFingerprint').value || '').trim(),
+        cwqap: (document.getElementById('syncUrlCwqap').value || '').trim(),
+        cards: (document.getElementById('syncUrlCards').value || '').trim()
+      };
+      saveState();
+      closeSyncModal();
+      showToast('Syncing Google Sheets...');
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
-        const parsed = JSON.parse(raw);
-        return { ...structuredClone(defaultState), ...parsed };
-      } catch (e) {
-        return structuredClone(defaultState);
+      let okCount = 0;
+      let errMsgs = [];
+
+      // 1. Fingerprint
+      if (state.syncUrls.fingerprint) {
+        try {
+          const sheetId = extractGoogleSheetId(state.syncUrls.fingerprint);
+          if (sheetId && !state.syncUrls.fingerprint.includes('/exec')) {
+            const rows = await fetchDirectSheetCsv(sheetId, 'Data Sheet 2023-2026');
+            const parsed = [];
+            rows.slice(5).forEach((r, idx) => {
+              const sn = String(r[0] || '').trim();
+              const empId = String(r[1] || '').trim();
+              const name = String(r[2] || '').trim();
+              if (!sn && !empId && !name) return;
+              parsed.push({
+                id: empId || (200000 + idx),
+                sn: r[0] || '', empId: r[1] || '', name: r[2] || '', arabicName: r[3] || '',
+                company: r[4] || '', basma: r[5] || '', hiredDate: r[6] || '', iqama: r[7] || '',
+                mobile: r[8] || '', position: r[9] || '', email: r[10] || '', emptyBox: r[11] || ''
+              });
+            });
+            state.fingerprint = parsed;
+            okCount++;
+          } else {
+            const res = await fetch(state.syncUrls.fingerprint);
+            const data = await res.json();
+            if (data && data.ok && Array.isArray(data.records)) {
+              state.fingerprint = data.records;
+              okCount++;
+            } else {
+              errMsgs.push('Fingerprint');
+            }
+          }
+        } catch (err) {
+          errMsgs.push('Fingerprint');
+        }
+      }
+
+      // 2. CWQAP & WPR
+      if (state.syncUrls.cwqap) {
+        try {
+          const sheetId = extractGoogleSheetId(state.syncUrls.cwqap);
+          if (sheetId && !state.syncUrls.cwqap.includes('/exec')) {
+            const cwqapRows = await fetchDirectSheetCsv(sheetId, 'CWQAP');
+            state.cwqap = cwqapRows.slice(2).filter(r => r[0] || r[3] || r[4]).map((r, i) => ({
+              id: String(r[2] || '').trim() || (200000 + i),
+              date: r[1] || '', fileNo: r[2] || '', name: r[3] || '', iqama: r[4] || '',
+              mobile: r[5] || '', supervisor: r[6] || '', examCode: r[7] || '', time: r[8] || '',
+              occupation: r[9] || '', nationality: r[10] || '', company: r[11] || '',
+              trainingStatus: r[14] || '', result: r[15] || '', remarks: r[20] || ''
+            }));
+            const wprRows = await fetchDirectSheetCsv(sheetId, 'WPR');
+            state.wpr = wprRows.slice(3).filter(r => r[0] || r[4] || r[5]).map((r, i) => ({
+              id: String(r[3] || '').trim() || (300000 + i),
+              courseDate: r[1] || '', examDate: r[2] || '', fileNo: r[3] || '', name: r[4] || '',
+              iqama: r[5] || '', mobile: r[6] || '', poNo: r[7] || '', email: r[8] || '',
+              company: r[9] || '', nationality: r[10] || '', trainer: r[11] || '', resultStatus: r[12] || ''
+            }));
+            okCount++;
+          } else {
+            const res = await fetch(state.syncUrls.cwqap);
+            const data = await res.json();
+            if (data && data.ok) {
+              if (Array.isArray(data.cwqap)) state.cwqap = data.cwqap;
+              if (Array.isArray(data.wpr)) state.wpr = data.wpr;
+              okCount++;
+            } else {
+              errMsgs.push('CWQAP/WPR');
+            }
+          }
+        } catch (err) {
+          errMsgs.push('CWQAP/WPR');
+        }
+      }
+
+      // 3. Cards & Safety
+      if (state.syncUrls.cards) {
+        try {
+          const sheetId = extractGoogleSheetId(state.syncUrls.cards);
+          if (sheetId && !state.syncUrls.cards.includes('/exec')) {
+            const cardRows = await fetchDirectSheetCsv(sheetId, 'Cards');
+            state.cards = cardRows.slice(2).filter(r => r[0] || r[2] || r[3]).map((r, i) => ({
+              id: 400000 + i,
+              receivingDate: r[1] || '', name: r[2] || '', iqama: r[3] || '',
+              cardStatus: r[4] || '', payment: r[5] || '', company: r[6] || '',
+              card: r[7] || '', issuedDate: r[8] || '', scanCopy: r[9] || '',
+              receiver: r[10] || '', poNo: r[11] || ''
+            }));
+            const safetyRows = await fetchDirectSheetCsv(sheetId, 'Safety');
+            state.safety = safetyRows.slice(1).filter(r => r[0] || r[2] || r[3]).map((r, i) => ({
+              id: 500000 + i,
+              cardNumber: r[1] || '', name: r[2] || '', iqama: r[3] || '',
+              nationality: r[4] || '', fromCompany: r[5] || '', course: r[6] || '',
+              trainer: r[7] || '', idIssuedDate: r[8] || '', idExpiryDate: r[9] || '',
+              grade: r[10] || '', status: r[11] || '', mobile: r[14] || '', email: r[15] || ''
+            }));
+            okCount++;
+          } else {
+            const res = await fetch(state.syncUrls.cards);
+            const data = await res.json();
+            if (data && data.ok) {
+              if (Array.isArray(data.cards)) state.cards = data.cards;
+              if (Array.isArray(data.safety)) state.safety = data.safety;
+              okCount++;
+            } else {
+              errMsgs.push('Cards/Safety');
+            }
+          }
+        } catch (err) {
+          errMsgs.push('Cards/Safety');
+        }
+      }
+
+      saveState();
+      if (typeof updateDashboardKPIs === 'function') updateDashboardKPIs();
+      if (SCHEMA[currentTab] && typeof renderSheetTable === 'function') renderSheetTable();
+
+      if (errMsgs.length === 0 && okCount > 0) {
+        showToast(`Synced successfully (${okCount} sheet URL(s))!`);
+      } else if (errMsgs.length > 0) {
+        showToast(`Sync error in: ${errMsgs.join(', ')}. Make sure Sheet Share is "Anyone with the link can view".`);
+      } else {
+        showToast('Please paste at least one Google Sheet or Web App URL.');
       }
     }
 
