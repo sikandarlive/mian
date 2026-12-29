@@ -85,6 +85,9 @@
         <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
           Switch User
         </button>
+        <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+          Logout
+        </button>
       </div>
     </div>
 
@@ -164,6 +167,7 @@
           <button onclick="downloadExampleCSV()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">Download Example</button>
           <button onclick="triggerCsvImport()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">CSV Import</button>
           <button onclick="triggerBulkUpload()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">Upload Files</button>
+          <button onclick="exportCurrentCSV()" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold">Download Files</button>
         </div>
       </div>
 
@@ -632,6 +636,109 @@
       else if (SCHEMA[tab]) renderSheetTable();
       else if (tab === 'companies') renderCompanies();
       else if (tab === 'users') renderUsers();
+    }
+
+    function updateDashboardKPIs() {
+      ['fingerprint', 'wpr', 'cwqap', 'cards', 'safety'].forEach(k => {
+        const el = document.getElementById(`kpi-${k}`);
+        if (el) el.textContent = (state[k] || []).length;
+      });
+    }
+
+    function scrollTable(px) {
+      const c = document.getElementById('tableContainer');
+      if (c) c.scrollBy({ left: px, behavior: 'smooth' });
+    }
+
+    function renderSheetTable() {
+      const schema = SCHEMA[currentTab];
+      if (!schema) return;
+      document.getElementById('sheetTitle').textContent = schema.title;
+      document.getElementById('sheetSubtitle').textContent = schema.subtitle;
+      const addBtn = document.getElementById('btnAddRecord');
+      if (addBtn) addBtn.textContent = `+ Add ${currentTab.toUpperCase()}`;
+
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const rows = (state[currentTab] || []).filter(r => {
+        if (!q) return true;
+        return schema.cols.some(c => String(r[c.k] || '').toLowerCase().includes(q));
+      });
+
+      document.getElementById('rowCount').textContent = `(${rows.length} rows)`;
+      const sizes = (state.sheetSizes && state.sheetSizes[currentTab]) || {};
+      const colWidths = sizes.colWidths || [];
+      const rowHeight = sizes.rowHeight || 24;
+
+      const headHtml = `<tr>${schema.cols.map((c, idx) => {
+        let cls = 'px-2 py-1.5 border border-slate-300 font-extrabold whitespace-nowrap text-center';
+        let style = '';
+        if (c.k === 'sn') cls += ' col-sn';
+        else if (c.k === 'empId' || c.k === 'fileNo' || c.k === 'cardNumber') cls += ' col-id';
+        else if (colWidths[idx]) style = `width:${colWidths[idx]}px; min-width:${colWidths[idx]}px;`;
+        return `<th class="${cls}" style="${style}">${escapeHtml(c.l)}</th>`;
+      }).join('')}<th class="px-2 py-1.5 border border-slate-300 font-extrabold text-center whitespace-nowrap">Attachment</th><th class="px-2 py-1.5 border border-slate-300 font-extrabold text-center whitespace-nowrap">Actions</th></tr>`;
+      document.getElementById('tableHead').innerHTML = headHtml;
+
+      document.getElementById('tableBody').innerHTML = rows.map((r, i) => {
+        const realIdx = state[currentTab].indexOf(r);
+        const cells = schema.cols.map(c => {
+          let cls = 'px-2 border border-slate-200 whitespace-nowrap';
+          if (c.k === 'sn') cls += ' col-sn text-center font-bold';
+          else if (c.k === 'empId' || c.k === 'fileNo' || c.k === 'cardNumber') cls += ' col-id text-center font-bold text-rose-600';
+          return `<td class="${cls}">${escapeHtml(r[c.k] || '')}</td>`;
+        }).join('');
+        const attachBtn = r.attachmentData
+          ? `<a href="${r.attachmentData}" download="${escapeHtml(r.attachmentName || 'file')}" class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">View File</a>`
+          : `<button onclick="triggerRowUpload(${realIdx})" class="px-2 py-0.5 rounded bg-sky-600 text-white text-[10px] font-bold">Upload</button>`;
+        return `<tr style="height:${rowHeight}px" class="hover:bg-slate-50">${cells}<td class="px-2 border border-slate-200 text-center whitespace-nowrap">${attachBtn}</td><td class="px-2 border border-slate-200 text-center whitespace-nowrap"><button onclick="openEditModal(${realIdx})" class="text-blue-600 font-bold hover:underline mr-2">Edit</button><button onclick="deleteRecord(${realIdx})" class="text-rose-600 font-bold hover:underline">Del</button></td></tr>`;
+      }).join('');
+    }
+
+    function triggerRowUpload(idx) {
+      const inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = 'image/*,.pdf';
+      inp.onchange = e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          state[currentTab][idx].attachmentName = file.name;
+          state[currentTab][idx].attachmentData = ev.target.result;
+          saveState();
+          renderSheetTable();
+          showToast(`Uploaded: ${file.name}`);
+        };
+        reader.readAsDataURL(file);
+      };
+      inp.click();
+    }
+
+    function openAddModal() {
+      editingIndex = null;
+      const schema = SCHEMA[currentTab];
+      document.getElementById('recordModalTitle').textContent = `Add ${schema.title}`;
+      document.getElementById('recordForm').innerHTML = schema.cols.map(c => `
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">${escapeHtml(c.l)}</label>
+          <input name="${c.k}" type="text" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold" />
+        </div>
+      `).join('');
+      document.getElementById('recordModal').classList.remove('hidden');
+    }
+
+    function openEditModal(idx) {
+      editingIndex = idx;
+      const schema = SCHEMA[currentTab];
+      const rec = state[currentTab][idx] || {};
+      document.getElementById('recordModalTitle').textContent = `Edit ${schema.title}`;
+      document.getElementById('recordForm').innerHTML = schema.cols.map(c => `
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">${escapeHtml(c.l)}</label>
+          <input name="${c.k}" type="text" value="${escapeHtml(rec[c.k] || '')}" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold" />
+        </div>
+      `).join('');
+      document.getElementById('recordModal').classList.remove('hidden');
     }
 
     function downloadExampleCSV() {
