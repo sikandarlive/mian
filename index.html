@@ -217,6 +217,7 @@
             <tr>
               <th class="px-3 py-2 border-b">Name</th>
               <th class="px-3 py-2 border-b">Username</th>
+              <th class="px-3 py-2 border-b">Email / Mobile</th>
               <th class="px-3 py-2 border-b">Role</th>
               <th class="px-3 py-2 border-b">Actions</th>
             </tr>
@@ -327,12 +328,26 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Username</label>
-            <input id="newUserLogin" type="text" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+            <label class="block font-bold text-slate-700 mb-1">Email</label>
+            <input id="newUserEmail" type="email" placeholder="name@example.com" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
           </div>
           <div>
+            <label class="block font-bold text-slate-700 mb-1">Mobile No</label>
+            <input id="newUserMobile" type="text" placeholder="05XXXXXXXX" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Username</label>
+          <input id="newUserLogin" type="text" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
             <label class="block font-bold text-slate-700 mb-1">Password</label>
-            <input id="newUserPass" type="text" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+            <input id="newUserPass" type="password" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Confirm Password</label>
+            <input id="newUserPassConfirm" type="password" required placeholder="Re-enter password" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
           </div>
         </div>
         <div>
@@ -498,10 +513,19 @@
         <tr class="hover:bg-slate-50">
           <td class="px-3 py-2 font-bold">${escapeHtml(u.name)}</td>
           <td class="px-3 py-2">${escapeHtml(u.username)}</td>
+          <td class="px-3 py-2 text-[11px] text-slate-600">${escapeHtml(u.email || '-')}<br>${escapeHtml(u.mobile || '-')}</td>
           <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-[10px]">${escapeHtml(u.role)}</span></td>
           <td class="px-3 py-2">${u.username === 'owner' ? '<span class="text-slate-400 font-bold">Protected</span>' : `<button onclick="deleteUser(${i})" class="text-rose-600 font-bold hover:underline">Delete</button>`}</td>
         </tr>
       `).join('');
+    }
+
+    function deleteUser(idx) {
+      if (!state.users || !state.users[idx] || state.users[idx].username === 'owner') return;
+      state.users.splice(idx, 1);
+      saveState();
+      renderUsers();
+      showToast('User deleted.');
     }
 
     function renderCompanies() {
@@ -877,8 +901,15 @@
     function saveUserForm(e) {
       e.preventDefault();
       const name = document.getElementById('newUserName').value.trim();
+      const email = document.getElementById('newUserEmail').value.trim();
+      const mobile = document.getElementById('newUserMobile').value.trim();
       const username = document.getElementById('newUserLogin').value.trim().toLowerCase();
       const password = document.getElementById('newUserPass').value.trim();
+      const passwordConfirm = document.getElementById('newUserPassConfirm').value.trim();
+      if (password !== passwordConfirm) {
+        showToast('Passwords do not match! Please re-enter the same password.');
+        return;
+      }
       const role = document.getElementById('newUserRole').value;
       const allowedTabs = Array.from(document.querySelectorAll('.user-perm-tab:checked')).map(cb => cb.value);
       const perms = {
@@ -893,9 +924,10 @@
         sheetPermissions[sheet] = { fullEdit: fullCb ? fullCb.checked : true, columns: cols };
       });
       if (!state.users) state.users = [];
-      state.users.push({ name, username, password, role, allowedTabs, perms, sheetPermissions });
+      state.users.push({ name, email, mobile, username, password, role, allowedTabs, perms, sheetPermissions });
       saveState();
       closeUserModal();
+      e.target.reset();
       if (typeof renderUsers === 'function') renderUsers();
       showToast(`User "${name}" added with sheet & column permissions!`);
     }
