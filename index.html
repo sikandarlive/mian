@@ -77,15 +77,15 @@
 
       <!-- Right Controls -->
       <div class="flex items-center gap-2 flex-wrap">
-        <input id="globalSearchInput" type="text" placeholder="Search Company, Iqama, Name, File No." oninput="document.getElementById('searchInput').value=this.value; if(SCHEMA[currentTab]) renderSheetTable();"
-          class="hidden md:block px-3 py-1.5 rounded-full border border-slate-300 text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500 w-56" />
-        <div class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">
-          <span id="activeUserLabel">Owner - Mian M Sikandar Ali</span>
+        <div class="relative">
+          <select id="switchUserSelect" onchange="quickSwitchUser(this.value)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-800 shadow-sm outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="owner">Owner - Mian M Sikandar Ali</option>
+          </select>
         </div>
-        <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+        <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm">
           Switch User
         </button>
-        <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+        <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm">
           Logout
         </button>
       </div>
@@ -945,6 +945,10 @@
     // Init
     applyBrand();
     updateDashboardKPIs();
+    function quickSwitchUser(val) {
+      const u = (state.users || []).find(x => x.username === val);
+      if (u) { currentUser = u; showToast(`Switched to ${u.name}`); }
+    }
   </script>
 </body>
 </html>
