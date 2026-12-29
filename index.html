@@ -226,7 +226,7 @@
   </main>
 
   <!-- BRAND / LOGO EDITOR MODAL -->
-  <div id="brandModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="brandModal" class="fixed inset-0 z-[60] hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" style="display:none;">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
       <div class="px-5 py-3 bg-slate-50 border-b flex items-center justify-between">
         <h3 class="text-sm font-extrabold text-slate-900">Edit Logo, Title &amp; Banner Size</h3>
@@ -311,24 +311,26 @@
   </div>
 
   <!-- ADD USER MODAL -->
-  <div id="userModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden">
+  <div id="userModal" class="fixed inset-0 z-[60] hidden bg-slate-900/60 flex items-center justify-center p-4" style="display:none;">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
       <div class="px-5 py-3 bg-slate-50 border-b flex items-center justify-between">
-        <h3 class="text-sm font-extrabold text-slate-900">Add Member / Admin</h3>
+        <h3 class="text-sm font-extrabold text-slate-900">Add Member / Admin &amp; Permissions</h3>
         <button onclick="closeUserModal()" class="text-slate-500 hover:text-slate-800 font-bold text-lg">&times;</button>
       </div>
-      <form onsubmit="saveUserForm(event)" class="p-5 space-y-3 text-xs">
+      <form onsubmit="saveUserForm(event)" class="p-5 space-y-3 text-xs overflow-y-auto">
         <div>
           <label class="block font-bold text-slate-700 mb-1">Full Name</label>
           <input id="newUserName" type="text" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
         </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Username</label>
-          <input id="newUserLogin" type="text" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
-        </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Password</label>
-          <input id="newUserPass" type="password" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Username</label>
+            <input id="newUserLogin" type="text" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Password</label>
+            <input id="newUserPass" type="password" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+          </div>
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">Role</label>
@@ -337,6 +339,27 @@
             <option value="Staff">Staff</option>
             <option value="Viewer">Viewer</option>
           </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Allowed Sheets / Tabs</label>
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+            <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" class="user-perm-tab" value="dashboard" checked /> Dashboard</label>
+            <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" class="user-perm-tab" value="fingerprint" checked /> Fingerprint</label>
+            <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" class="user-perm-tab" value="wpr" checked /> WPR</label>
+            <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" class="user-perm-tab" value="cwqap" checked /> CWQAP</label>
+            <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" class="user-perm-tab" value="cards" checked /> Cards</label>
+            <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" class="user-perm-tab" value="safety" checked /> Safety</label>
+            <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" class="user-perm-tab" value="companies" /> Companies</label>
+            <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" class="user-perm-tab" value="users" /> Users</label>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Action Permissions</label>
+          <div class="flex flex-wrap gap-3 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+            <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" id="permCanAdd" checked /> Can Add</label>
+            <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" id="permCanEdit" checked /> Can Edit</label>
+            <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" id="permCanDelete" /> Can Delete</label>
+          </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeUserModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 font-bold">Cancel</button>
@@ -542,70 +565,119 @@
       document.getElementById('editBrandLogoText').value = b.logoText || 'THIEP';
       document.getElementById('editBrandSize').value = b.size || 'md';
       pendingLogoData = b.logoImg || '';
-      document.getElementById('brandModal').classList.remove('hidden');
+      const m = document.getElementById('brandModal');
+      m.classList.remove('hidden');
+      m.style.display = 'flex';
     }
 
     function closeBrandModal() {
-      document.getElementById('brandModal').classList.add('hidden');
+      const m = document.getElementById('brandModal');
+      m.classList.add('hidden');
+      m.style.display = 'none';
+    }
+    function openUserModal() {
+      const m = document.getElementById('userModal');
+      m.classList.remove('hidden');
+      m.style.display = 'flex';
     }
 
-    function handleBrandLogoUpload(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => { pendingLogoData = ev.target.result; showToast('Logo selected! Click Save Changes.'); };
-      reader.readAsDataURL(file);
+    function closeUserModal() {
+      const m = document.getElementById('userModal');
+      m.classList.add('hidden');
+      m.style.display = 'none';
     }
 
-    function removeBrandLogo() {
-      pendingLogoData = '';
-      showToast('Logo removed! Click Save Changes.');
+    function saveUserForm(e) {
+      e.preventDefault();
+      const name = document.getElementById('newUserName').value.trim();
+      const username = document.getElementById('newUserLogin').value.trim().toLowerCase();
+      const password = document.getElementById('newUserPass').value.trim();
+      const role = document.getElementById('newUserRole').value;
+      const allowedTabs = Array.from(document.querySelectorAll('.user-perm-tab:checked')).map(cb => cb.value);
+      const perms = {
+        canAdd: document.getElementById('permCanAdd').checked,
+        canEdit: document.getElementById('permCanEdit').checked,
+        canDelete: document.getElementById('permCanDelete').checked
+      };
+      if (!state.users) state.users = [];
+      state.users.push({ name, username, password, role, allowedTabs, perms });
+      saveState();
+      closeUserModal();
+      if (typeof renderUsers === 'function') renderUsers();
+      showToast(`User "${name}" added with selected permissions!`);
     }
 
-    function saveBrandSettings() {
-      state.brand = {
-        title: document.getElementById('editBrandTitle').value.trim() || 'THIEP Data Portal',
-        subtitle: document.getElementById('editBrandSubtitle').value.trim(),
-        logoText: document.getElementById('editBrandLogoText').value.trim() || 'THIEP',
-        logoImg: pendingLogoData,
-        size: document.getElementById('editBrandSize').value
+    // Reliable Google Sheets Sync (each URL runs independently so one error won't block others)
+    async function saveAndSyncUrls() {
+      state.syncUrls = {
+        fingerprint: (document.getElementById('syncUrlFingerprint').value || '').trim(),
+        cwqap: (document.getElementById('syncUrlCwqap').value || '').trim(),
+        cards: (document.getElementById('syncUrlCards').value || '').trim()
       };
       saveState();
-      applyBrand();
-      closeBrandModal();
-      showToast('Brand settings saved!');
-    }
+      closeSyncModal();
+      showToast('Syncing Google Sheets...');
 
-    // --- LOGIN ---
-    function handleLogin(e) {
-      e.preventDefault();
-      try {
-        const u = document.getElementById('loginUser').value.trim().toLowerCase();
-        const p = document.getElementById('loginPass').value.trim();
-        let found = (state.users || []).find(x => String(x.username || '').toLowerCase() === u && String(x.password || '') === p);
-        if (!found && u === 'owner' && p === '0000') {
-          found = { name: 'Owner - Mian M Sikandar Ali', username: 'owner', password: '0000', role: 'Owner' };
+      let okCount = 0;
+      let errMsgs = [];
+
+      if (state.syncUrls.fingerprint) {
+        try {
+          const res = await fetch(state.syncUrls.fingerprint);
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.records)) {
+            state.fingerprint = data.records;
+            okCount++;
+          } else {
+            errMsgs.push('Fingerprint');
+          }
+        } catch (err) {
+          errMsgs.push('Fingerprint');
         }
-        if (!found) {
-          document.getElementById('loginError').classList.remove('hidden');
-          return;
+      }
+
+      if (state.syncUrls.cwqap) {
+        try {
+          const res = await fetch(state.syncUrls.cwqap);
+          const data = await res.json();
+          if (data && data.ok) {
+            if (Array.isArray(data.cwqap)) state.cwqap = data.cwqap;
+            if (Array.isArray(data.wpr)) state.wpr = data.wpr;
+            okCount++;
+          } else {
+            errMsgs.push('CWQAP/WPR');
+          }
+        } catch (err) {
+          errMsgs.push('CWQAP/WPR');
         }
-        document.getElementById('loginError').classList.add('hidden');
-        currentUser = found;
-        const sel = document.getElementById('switchUserSelect');
-        if (sel) sel.value = found.username;
-        const ls = document.getElementById('loginScreen');
-        if (ls) {
-          ls.classList.add('hidden');
-          ls.style.display = 'none';
+      }
+
+      if (state.syncUrls.cards) {
+        try {
+          const res = await fetch(state.syncUrls.cards);
+          const data = await res.json();
+          if (data && data.ok) {
+            if (Array.isArray(data.cards)) state.cards = data.cards;
+            if (Array.isArray(data.safety)) state.safety = data.safety;
+            okCount++;
+          } else {
+            errMsgs.push('Cards/Safety');
+          }
+        } catch (err) {
+          errMsgs.push('Cards/Safety');
         }
-        switchTab('dashboard');
-        showToast('Welcome, ' + found.name + '!');
-      } catch (err) {
-        console.error(err);
-        const ls = document.getElementById('loginScreen');
-        if (ls) ls.style.display = 'none';
-        switchTab('dashboard');
+      }
+
+      saveState();
+      if (typeof updateDashboardKPIs === 'function') updateDashboardKPIs();
+      if (SCHEMA[currentTab] && typeof renderSheetTable === 'function') renderSheetTable();
+
+      if (errMsgs.length === 0 && okCount > 0) {
+        showToast(`Synced successfully (${okCount} sheet URL(s))!`);
+      } else if (errMsgs.length > 0) {
+        showToast(`Sync error in: ${errMsgs.join(', ')}. Check Web App URL & Access = Anyone.`);
+      } else {
+        showToast('Please paste at least one Web App URL in Sync modal.');
       }
     }
 
