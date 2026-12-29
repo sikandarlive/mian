@@ -761,6 +761,56 @@
     function saveUserForm(e) {
       e.preventDefault();
       const name = document.getElementById('uName').value.trim();
+      const username = document.getElementById('uUsername').value.trim();
+      const password = document.getElementById('uPassword').value.trim();
+      const role = document.getElementById('uRole').value;
+      const actions = Array.from(document.querySelectorAll('.u-act:checked')).map(cb => cb.value);
+      const sheets = Array.from(document.querySelectorAll('.u-sheet:checked')).map(cb => cb.value);
+
+      if (!actions.length) actions.push('View');
+      if (!sheets.length) sheets.push('dashboard');
+
+      const sheetLabels = sheets.map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(', ');
+      const access = `${role} (${actions.join(', ')}) — Sheets: ${sheetLabels}`;
+
+      const userObj = {
+        id: editingUserIndex >= 0 ? users[editingUserIndex].id : 'u_' + Date.now(),
+        name,
+        username,
+        password,
+        role,
+        actions,
+        sheets,
+        access
+      };
+
+      if (editingUserIndex >= 0) {
+        users[editingUserIndex] = userObj;
+        showToast(`User "${name}" updated!`);
+      } else {
+        if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+          showToast('Username already exists!');
+          return;
+        }
+        users.push(userObj);
+        showToast(`User "${name}" added!`);
+      }
+
+      saveState();
+      syncUserDropdown();
+      renderUsersTable();
+      closeUserModal();
+    }
+
+    function deleteUser(idx) {
+      if (users[idx] && users[idx].username === 'owner') return;
+      users.splice(idx, 1);
+      saveState();
+      syncUserDropdown();
+      renderUsersTable();
+      showToast('User deleted.');
+    }
+
     function clearSheetFilters() {
       const s = document.getElementById('sheetSearch');
       const f = document.getElementById('filterFromDate');
