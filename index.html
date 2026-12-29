@@ -430,16 +430,109 @@
       }
     } catch (e) {}
 
+    // Always restore permanent Google Sheet links if any saved URL is empty
+    state.syncUrls = Object.assign({}, defaultState.syncUrls, state.syncUrls || {});
+    if (!state.syncUrls.fingerprint) state.syncUrls.fingerprint = defaultState.syncUrls.fingerprint;
+    if (!state.syncUrls.cwqap) state.syncUrls.cwqap = defaultState.syncUrls.cwqap;
+    if (!state.syncUrls.cards) state.syncUrls.cards = defaultState.syncUrls.cards;
+
     let currentTab = 'dashboard';
     let currentUser = null;
     let pendingLogoData = '';
 
     const SCHEMA = {
-      fingerprint: { title: 'Fingerprint (Data Sheet 2023-2026)', subtitle: 'Employee ID, English & Arabic Name, Company, Basma, Hired Date, National ID & Mobile.', cols: [] },
-      wpr: { title: 'WPR Sheet', subtitle: 'Course date, exam date, file no, candidate info & status.', cols: [] },
-      cwqap: { title: 'CWQAP Sheet', subtitle: 'Exam codes, occupation, nationality & result status.', cols: [] },
-      cards: { title: 'Cards Sheet', subtitle: 'Card receiving, status, payment, issued date & receiver.', cols: [] },
-      safety: { title: 'Safety Sheet', subtitle: 'Safety cards, courses, trainer, expiry date & grade.', cols: [] }
+      fingerprint: {
+        title: 'Fingerprint (Data Sheet 2023-2026)',
+        subtitle: 'Employee ID, English & Arabic Name, Company, Basma, Hired Date, National ID & Mobile.',
+        cols: [
+          { key: 'sn', label: 'S/N', cls: 'col-sn text-center' },
+          { key: 'empId', label: 'Employee ID', cls: 'col-id text-center' },
+          { key: 'name', label: 'English Name' },
+          { key: 'arabicName', label: 'Arabic Name' },
+          { key: 'company', label: 'Company Name' },
+          { key: 'basma', label: 'Basma Status' },
+          { key: 'hiredDate', label: 'Hired Date' },
+          { key: 'iqama', label: 'National ID' },
+          { key: 'mobile', label: 'Mobile No:' },
+          { key: 'position', label: 'Position' },
+          { key: 'email', label: 'Email' },
+          { key: 'emptyBox', label: 'Empty Box' }
+        ]
+      },
+      wpr: {
+        title: 'WPR Sheet',
+        subtitle: 'Course date, exam date, file no, candidate info & status.',
+        cols: [
+          { key: 'courseDate', label: 'Course Date' },
+          { key: 'examDate', label: 'Exam Date' },
+          { key: 'fileNo', label: 'File No' },
+          { key: 'name', label: 'Name' },
+          { key: 'iqama', label: 'Iqama' },
+          { key: 'mobile', label: 'Mobile' },
+          { key: 'poNo', label: 'PO No' },
+          { key: 'email', label: 'Email' },
+          { key: 'company', label: 'Company' },
+          { key: 'nationality', label: 'Nationality' },
+          { key: 'trainer', label: 'Trainer' },
+          { key: 'resultStatus', label: 'Result Status' }
+        ]
+      },
+      cwqap: {
+        title: 'CWQAP Sheet',
+        subtitle: 'Exam codes, occupation, nationality & result status.',
+        cols: [
+          { key: 'date', label: 'Date' },
+          { key: 'fileNo', label: 'File No' },
+          { key: 'name', label: 'Name' },
+          { key: 'iqama', label: 'Iqama' },
+          { key: 'mobile', label: 'Mobile' },
+          { key: 'supervisor', label: 'Supervisor' },
+          { key: 'examCode', label: 'Exam Code' },
+          { key: 'time', label: 'Time' },
+          { key: 'occupation', label: 'Occupation' },
+          { key: 'nationality', label: 'Nationality' },
+          { key: 'company', label: 'Company' },
+          { key: 'trainingStatus', label: 'Training Status' },
+          { key: 'result', label: 'Result' },
+          { key: 'remarks', label: 'Remarks' }
+        ]
+      },
+      cards: {
+        title: 'Cards Sheet',
+        subtitle: 'Card receiving, status, payment, issued date & receiver.',
+        cols: [
+          { key: 'receivingDate', label: 'Receiving Date' },
+          { key: 'name', label: 'Name' },
+          { key: 'iqama', label: 'Iqama' },
+          { key: 'cardStatus', label: 'Card Status' },
+          { key: 'payment', label: 'Payment' },
+          { key: 'company', label: 'Company' },
+          { key: 'card', label: 'Card' },
+          { key: 'issuedDate', label: 'Issued Date' },
+          { key: 'scanCopy', label: 'Scan Copy' },
+          { key: 'receiver', label: 'Receiver' },
+          { key: 'poNo', label: 'PO No' }
+        ]
+      },
+      safety: {
+        title: 'Safety Sheet',
+        subtitle: 'Safety cards, courses, trainer, expiry date & grade.',
+        cols: [
+          { key: 'cardNumber', label: 'Card Number' },
+          { key: 'name', label: 'Name' },
+          { key: 'iqama', label: 'Iqama' },
+          { key: 'nationality', label: 'Nationality' },
+          { key: 'fromCompany', label: 'From Company' },
+          { key: 'course', label: 'Course' },
+          { key: 'trainer', label: 'Trainer' },
+          { key: 'idIssuedDate', label: 'ID Issued Date' },
+          { key: 'idExpiryDate', label: 'ID Expiry Date' },
+          { key: 'grade', label: 'Grade' },
+          { key: 'status', label: 'Status' },
+          { key: 'mobile', label: 'Mobile' },
+          { key: 'email', label: 'Email' }
+        ]
+      }
     };
 
     function handleLogin(e) {
@@ -825,9 +918,9 @@
 
     function openSyncModal() {
       const u = state.syncUrls || {};
-      document.getElementById('syncUrlFingerprint').value = u.fingerprint || '';
-      document.getElementById('syncUrlCwqap').value = u.cwqap || '';
-      document.getElementById('syncUrlCards').value = u.cards || '';
+      document.getElementById('syncUrlFingerprint').value = u.fingerprint || defaultState.syncUrls.fingerprint;
+      document.getElementById('syncUrlCwqap').value = u.cwqap || defaultState.syncUrls.cwqap;
+      document.getElementById('syncUrlCards').value = u.cards || defaultState.syncUrls.cards;
       const m = document.getElementById('syncModal');
       m.classList.remove('hidden');
       m.style.display = 'flex';
@@ -963,18 +1056,23 @@
       const body = document.getElementById('tableBody');
       const countEl = document.getElementById('rowCount');
       if (!head || !body || !SCHEMA[currentTab]) return;
+      const cols = SCHEMA[currentTab].cols || [];
       const rows = Array.isArray(state[currentTab]) ? state[currentTab] : [];
       const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
       const filtered = q ? rows.filter(r => Object.values(r).some(v => String(v || '').toLowerCase().includes(q))) : rows;
       if (countEl) countEl.textContent = `(${filtered.length} rows)`;
+
+      head.innerHTML = '<tr>' + cols.map(c => `<th class="px-2 py-2 border border-slate-300 font-bold whitespace-nowrap ${c.cls || ''}">${escapeHtml(c.label)}</th>`).join('') + '</tr>';
+
       if (filtered.length === 0) {
-        head.innerHTML = '';
-        body.innerHTML = '<tr><td class="px-4 py-6 text-center text-slate-500 font-bold">No records yet. Click "Sync Google Sheets" to load data.</td></tr>';
+        body.innerHTML = `<tr><td colspan="${cols.length}" class="px-4 py-6 text-center text-slate-500 font-bold">No records yet. Click "Sync Google Sheets" to load data.</td></tr>`;
         return;
       }
-      const keys = Object.keys(filtered[0]).filter(k => k !== 'id');
-      head.innerHTML = '<tr>' + keys.map(k => `<th class="px-2 py-2 border border-slate-300 font-bold">${escapeHtml(k)}</th>`).join('') + '</tr>';
-      body.innerHTML = filtered.slice(0, 300).map(r => '<tr class="hover:bg-slate-50">' + keys.map(k => `<td class="px-2 py-1 border border-slate-200 whitespace-nowrap">${escapeHtml(r[k] || '')}</td>`).join('') + '</tr>').join('');
+      body.innerHTML = filtered.slice(0, 300).map(r =>
+        '<tr class="hover:bg-slate-50">' +
+        cols.map(c => `<td class="px-2 py-1 border border-slate-200 whitespace-nowrap ${c.cls || ''}">${escapeHtml(r[c.key] || '')}</td>`).join('') +
+        '</tr>'
+      ).join('');
     }
 
     // --- Missing Toolbar Button Handlers ---
