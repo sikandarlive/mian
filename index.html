@@ -589,18 +589,6 @@
       ls.classList.remove('hidden');
       ls.style.display = '';
     }
-      document.getElementById('loginError').classList.add('hidden');
-      currentUser = found;
-      document.getElementById('activeUserLabel').textContent = found.name || found.username;
-      document.getElementById('loginScreen').classList.add('hidden');
-      switchTab('dashboard');
-      showToast(`Welcome, ${found.name}!`);
-    }
-
-    function logout() {
-      currentUser = null;
-      document.getElementById('loginScreen').classList.remove('hidden');
-    }
 
     // --- TABS ---
     function switchTab(tab) {
