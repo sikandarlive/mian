@@ -57,7 +57,7 @@
 
   <!-- TOP HEADER -->
   <header id="portalHeader" class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm brand-md">
-    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
       <!-- Brand / Logo -->
       <div class="flex items-center gap-3">
         <div id="brandLogoBox" class="rounded-full bg-blue-900 text-white flex items-center justify-center font-extrabold shadow overflow-hidden shrink-0">
@@ -77,19 +77,28 @@
 
       <!-- Right Controls -->
       <div class="flex items-center gap-2 flex-wrap">
-        <button onclick="openSyncModal()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm">
-          ↻ Sync Google Sheets
-        </button>
+        <input id="globalSearchInput" type="text" placeholder="Search Company, Iqama, Name, File No." oninput="document.getElementById('searchInput').value=this.value; if(SCHEMA[currentTab]) renderSheetTable();"
+          class="hidden md:block px-3 py-1.5 rounded-full border border-slate-300 text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500 w-56" />
         <div class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">
-          <span id="activeUserLabel">Owner</span>
+          <span id="activeUserLabel">Owner - Mian M Sikandar Ali</span>
         </div>
-        <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
-          Logout
+        <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+          Switch User
         </button>
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
+    <!-- Old Action Toolbar Row -->
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 pb-2 flex items-center gap-1.5 overflow-x-auto">
+      <button onclick="switchTab('companies')" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold whitespace-nowrap">Company Data</button>
+      <button onclick="if(SCHEMA[currentTab]) triggerBulkUpload();" class="px-3 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold whitespace-nowrap">Upload Photos / PDF</button>
+      <button onclick="if(SCHEMA[currentTab]) triggerCsvImport();" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold whitespace-nowrap">Import CSV</button>
+      <button onclick="if(SCHEMA[currentTab]) exportCurrentCSV();" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold whitespace-nowrap">Export CSV</button>
+      <button onclick="openSyncModal()" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold whitespace-nowrap shadow-sm">↻ Sync Google Sheets</button>
+      <span id="syncStatusBadge" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold whitespace-nowrap">Live Synced</span>
+    </div>
+
+    <!-- Colorful Navigation Tabs -->
     <nav class="max-w-[1600px] mx-auto px-3 sm:px-5 pb-2 flex items-center gap-1.5 overflow-x-auto">
       <button onclick="switchTab('dashboard')" data-tab="dashboard" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition whitespace-nowrap">Dashboard</button>
       <button onclick="switchTab('fingerprint')" data-tab="fingerprint" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition whitespace-nowrap">Fingerprint</button>
@@ -142,15 +151,19 @@
           <h2 id="sheetTitle" class="text-sm font-extrabold text-slate-900">Sheet</h2>
           <p id="sheetSubtitle" class="text-[11px] text-slate-500"></p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <input id="searchInput" type="text" placeholder="Search Name, Iqama, Company..." oninput="renderSheetTable()"
-            class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500 w-48 sm:w-56" />
-          <button onclick="openAddModal()" id="btnAddRecord" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-            + Add Record
-          </button>
-          <button onclick="exportCurrentCSV()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
-            Export CSV
-          </button>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <input id="searchInput" type="text" placeholder="Search Company, Iqama, Name..." oninput="renderSheetTable()"
+            class="px-3 py-1.5 rounded-full border border-slate-300 text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500 w-44 sm:w-52" />
+          <span class="text-[11px] font-bold text-slate-500">From</span>
+          <input id="dateFrom" type="date" onchange="renderSheetTable()" class="px-2 py-1 rounded-lg border border-slate-300 text-[11px] font-semibold" />
+          <span class="text-[11px] font-bold text-slate-500">to</span>
+          <input id="dateTo" type="date" onchange="renderSheetTable()" class="px-2 py-1 rounded-lg border border-slate-300 text-[11px] font-semibold" />
+          <button onclick="document.getElementById('searchInput').value='';document.getElementById('dateFrom').value='';document.getElementById('dateTo').value='';renderSheetTable();" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[11px] font-bold text-slate-700">Clear</button>
+          <button onclick="openAddModal()" id="btnAddRecord" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Add</button>
+          <button onclick="exportCurrentCSV()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Export</button>
+          <button onclick="downloadExampleCSV()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">Download Example</button>
+          <button onclick="triggerCsvImport()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">CSV Import</button>
+          <button onclick="triggerBulkUpload()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">Upload Files</button>
         </div>
       </div>
 
@@ -591,13 +604,23 @@
     }
 
     // --- TABS ---
+    const TAB_COLORS = {
+      dashboard: { active: 'bg-blue-600 text-white border-blue-600', idle: 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100' },
+      fingerprint: { active: 'bg-emerald-600 text-white border-emerald-600', idle: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' },
+      wpr: { active: 'bg-indigo-600 text-white border-indigo-600', idle: 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100' },
+      cwqap: { active: 'bg-teal-600 text-white border-teal-600', idle: 'bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100' },
+      cards: { active: 'bg-sky-700 text-white border-sky-700', idle: 'bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100' },
+      safety: { active: 'bg-rose-600 text-white border-rose-600', idle: 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100' },
+      companies: { active: 'bg-amber-600 text-white border-amber-600', idle: 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100' },
+      users: { active: 'bg-pink-600 text-white border-pink-600', idle: 'bg-pink-50 text-pink-700 border-pink-200 hover:bg-pink-100' }
+    };
+
     function switchTab(tab) {
       currentTab = tab;
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.className = active
-          ? 'tab-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-blue-700 bg-blue-700 text-white whitespace-nowrap'
-          : 'tab-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 whitespace-nowrap';
+        const t = btn.dataset.tab;
+        const c = TAB_COLORS[t] || TAB_COLORS.dashboard;
+        btn.className = `tab-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition whitespace-nowrap ${t === tab ? c.active : c.idle}`;
       });
 
       document.getElementById('view-dashboard').classList.toggle('hidden', tab !== 'dashboard');
@@ -611,139 +634,55 @@
       else if (tab === 'users') renderUsers();
     }
 
-    function updateDashboardKPIs() {
-      ['fingerprint', 'wpr', 'cwqap', 'cards', 'safety'].forEach(k => {
-        document.getElementById('kpi-' + k).textContent = (state[k] || []).length;
-      });
-    }
-
-    // --- SHEET TABLE ---
-    function scrollTable(px) {
-      document.getElementById('tableContainer').scrollBy({ left: px, behavior: 'smooth' });
-    }
-
-    function renderSheetTable() {
+    function downloadExampleCSV() {
       const schema = SCHEMA[currentTab];
       if (!schema) return;
-      document.getElementById('sheetTitle').textContent = schema.title;
-      document.getElementById('sheetSubtitle').textContent = schema.subtitle;
-
-      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
-      const rows = (state[currentTab] || []).map((r, i) => ({ r, i }))
-        .filter(({ r }) => !q || JSON.stringify(r).toLowerCase().includes(q));
-
-      document.getElementById('rowCount').textContent = `(${rows.length} rows)`;
-
-      document.getElementById('tableHead').innerHTML = `
-        <tr>
-          ${schema.cols.map((c, ci) => {
-            const cls = c.k === 'sn' ? 'col-sn text-center' : (c.compact ? 'col-id text-center' : 'whitespace-nowrap px-2');
-            const w = (state.sheetSizes && state.sheetSizes[currentTab] && state.sheetSizes[currentTab].colWidths && state.sheetSizes[currentTab].colWidths[ci]) ? `style="width:${state.sheetSizes[currentTab].colWidths[ci]}px;min-width:${state.sheetSizes[currentTab].colWidths[ci]}px;"` : '';
-            return `<th ${w} class="py-1.5 border-b border-slate-300 font-bold ${cls}">${escapeHtml(c.l)}</th>`;
-          }).join('')}
-          <th class="px-2 py-1.5 border-b border-slate-300 font-bold col-compact text-center">ATTACHMENT</th>
-          <th class="px-2 py-1.5 border-b border-slate-300 font-bold col-compact text-center">ACTIONS</th>
-        </tr>
-      `;
-
-      const rowH = (state.sheetSizes && state.sheetSizes[currentTab] && state.sheetSizes[currentTab].rowHeight) ? `style="height:${state.sheetSizes[currentTab].rowHeight}px;"` : '';
-      document.getElementById('tableBody').innerHTML = rows.length ? rows.map(({ r, i }) => `
-        <tr class="hover:bg-blue-50/50" ${rowH}>
-          ${schema.cols.map(c => {
-            const cls = c.k === 'sn' ? 'col-sn text-center font-bold' : (c.compact ? 'col-id text-center font-bold' : 'whitespace-nowrap px-2');
-            return `<td class="border-r border-slate-100 ${cls}">${escapeHtml(r[c.k] || '')}</td>`;
-          }).join('')}
-          <td class="px-2 col-compact text-center">
-            ${r.attachmentData
-              ? `<a href="${escapeHtml(r.attachmentData)}" download="${escapeHtml(r.attachmentName || 'file')}" class="px-2 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-800 text-[10px] font-bold">View File</a>`
-              : `<button onclick="triggerRowUpload(${i})" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-[10px] font-bold">Upload</button>`}
-          </td>
-          <td class="px-2 col-compact text-center">
-            <div class="flex items-center justify-center gap-1">
-              <button onclick="openRecordModal(${i}, true)" class="px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold">View</button>
-              <button onclick="openRecordModal(${i}, false)" class="px-2 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold">Edit</button>
-              <button onclick="deleteRecord(${i})" class="px-2 py-0.5 rounded bg-rose-500 text-white text-[10px] font-bold">Del</button>
-            </div>
-          </td>
-        </tr>
-      `).join('') : `<tr><td colspan="${schema.cols.length + 2}" class="px-4 py-8 text-center text-slate-400 font-semibold">No records yet. Click "+ Add Record" or "Sync Google Sheets".</td></tr>`;
+      const header = schema.cols.map(c => `"${c.l}"`).join(',');
+      const sample = schema.cols.map(c => `"Sample ${c.l}"`).join(',');
+      const blob = new Blob([[header, sample].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${currentTab}_example.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
-    function openAddModal() {
-      editingIndex = null;
-      openRecordModal(null, false);
-    }
-
-    function openRecordModal(idx, readOnly) {
-      const schema = SCHEMA[currentTab];
-      editingIndex = idx;
-      const rec = idx !== null ? (state[currentTab][idx] || {}) : {};
-      document.getElementById('recordModalTitle').textContent = (idx === null ? 'Add ' : (readOnly ? 'View ' : 'Edit ')) + schema.title;
-      document.getElementById('btnSaveRecord').classList.toggle('hidden', readOnly);
-
-      document.getElementById('recordForm').innerHTML = schema.cols.map(c => `
-        <div>
-          <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">${escapeHtml(c.l)}</label>
-          <input name="${escapeHtml(c.k)}" type="text" value="${escapeHtml(rec[c.k] || '')}" ${readOnly ? 'disabled' : ''}
-            class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-blue-500 outline-none disabled:bg-slate-100" />
-        </div>
-      `).join('') + `
-        <div class="col-span-1 sm:col-span-2 mt-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
-          <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1.5">Attachment (Photo / PDF)</label>
-          ${readOnly ? '' : `<input id="modalAttachmentInput" type="file" accept="image/*,.pdf" onchange="handleModalFileSelect(event)"
-            class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer" />`}
-          <input type="hidden" name="attachmentName" id="modalAttachmentName" value="${escapeHtml(rec.attachmentName || '')}" />
-          <input type="hidden" name="attachmentData" id="modalAttachmentData" value="${escapeHtml(rec.attachmentData || '')}" />
-          <div id="modalAttachmentPreview" class="mt-2 flex items-center gap-2 text-xs font-semibold">
-            ${rec.attachmentData
-              ? `<a href="${escapeHtml(rec.attachmentData)}" download="${escapeHtml(rec.attachmentName || 'file')}" class="px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200">View / Download: ${escapeHtml(rec.attachmentName || 'File')}</a>
-                 ${readOnly ? '' : `<button type="button" onclick="clearModalAttachment()" class="text-rose-600 hover:underline font-bold">Remove</button>`}`
-              : `<span class="text-slate-400">No file attached yet.</span>`}
-          </div>
-        </div>
-      `;
-      document.getElementById('recordModal').classList.remove('hidden');
-    }
-
-    function handleModalFileSelect(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        document.getElementById('modalAttachmentName').value = file.name;
-        document.getElementById('modalAttachmentData').value = ev.target.result;
-        document.getElementById('modalAttachmentPreview').innerHTML = `
-          <a href="${escapeHtml(ev.target.result)}" download="${escapeHtml(file.name)}" class="px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200">Ready: ${escapeHtml(file.name)}</a>
-          <button type="button" onclick="clearModalAttachment()" class="text-rose-600 hover:underline font-bold">Remove</button>
-        `;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearModalAttachment() {
-      document.getElementById('modalAttachmentName').value = '';
-      document.getElementById('modalAttachmentData').value = '';
-      const inp = document.getElementById('modalAttachmentInput');
-      if (inp) inp.value = '';
-      document.getElementById('modalAttachmentPreview').innerHTML = '<span class="text-slate-400">No file attached yet.</span>';
-    }
-
-    function triggerRowUpload(idx) {
+    function triggerCsvImport() {
       const inp = document.createElement('input');
       inp.type = 'file';
-      inp.accept = 'image/*,.pdf';
+      inp.accept = '.csv';
       inp.onchange = e => {
         const file = e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = ev => {
-          state[currentTab][idx].attachmentName = file.name;
-          state[currentTab][idx].attachmentData = ev.target.result;
+          const lines = String(ev.target.result || '').split(/\r?\n/).filter(Boolean);
+          const schema = SCHEMA[currentTab];
+          if (!schema || lines.length < 2) return;
+          lines.slice(1).forEach(line => {
+            const vals = line.split(',').map(v => v.replace(/^"|"$/g, '').trim());
+            const obj = {};
+            schema.cols.forEach((c, idx) => { obj[c.k] = vals[idx] || ''; });
+            state[currentTab].unshift(obj);
+          });
           saveState();
           renderSheetTable();
-          showToast(`Uploaded: ${file.name}`);
+          showToast(`Imported ${lines.length - 1} rows!`);
         };
-        reader.readAsDataURL(file);
+        reader.readAsText(file);
+      };
+      inp.click();
+    }
+
+    function triggerBulkUpload() {
+      const inp = document.createElement('input');
+      inp.type = 'file';
+      inp.multiple = true;
+      inp.accept = 'image/*,.pdf';
+      inp.onchange = e => {
+        const files = Array.from(e.target.files || []);
+        if (files.length) showToast(`${files.length} file(s) selected! Use row Upload button to attach to a specific record.`);
       };
       inp.click();
     }
