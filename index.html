@@ -176,10 +176,40 @@
 
     <!-- COMPANIES VIEW -->
     <section id="view-companies" class="hidden space-y-3">
-      <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
-        <h2 class="text-sm font-extrabold text-slate-900">Companies &amp; Dropdown Lists</h2>
-        <p class="text-[11px] text-slate-500 mb-3">Unique Company Names extracted cleanly from your synced sheets.</p>
-        <div id="companiesList" class="flex flex-wrap gap-2"></div>
+      <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-sm font-extrabold text-slate-900">Companies &amp; Dropdown Lists</h2>
+          <p class="text-[11px] text-slate-500">All unique items extracted from Google Sheets are shown as clean dropdowns. Add new items below.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <label class="block text-xs font-extrabold text-blue-900">Company Name Dropdown (<span id="count-companies">0</span>)</label>
+            <select id="dropdown-companies" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500"></select>
+            <div class="flex gap-1.5">
+              <input id="add-company-input" type="text" placeholder="Add new company..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500" />
+              <button onclick="addCustomDropdownItem('companies', 'add-company-input')" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold">+ Add</button>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <label class="block text-xs font-extrabold text-emerald-900">Nationality Dropdown (<span id="count-nationalities">0</span>)</label>
+            <select id="dropdown-nationalities" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold outline-none focus:ring-2 focus:ring-emerald-500"></select>
+            <div class="flex gap-1.5">
+              <input id="add-nationality-input" type="text" placeholder="Add new nationality..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button onclick="addCustomDropdownItem('nationalities', 'add-nationality-input')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Add</button>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <label class="block text-xs font-extrabold text-indigo-900">Trainer / Position Dropdown (<span id="count-positions">0</span>)</label>
+            <select id="dropdown-positions" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            <div class="flex gap-1.5">
+              <input id="add-position-input" type="text" placeholder="Add trainer / position..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button onclick="addCustomDropdownItem('positions', 'add-position-input')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Add</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -754,41 +784,57 @@
       const m = document.getElementById('userModal');
       m.classList.add('hidden'); m.style.display = 'none';
     }
-    function saveUserForm(e) {
-      e.preventDefault();
-      const p1 = document.getElementById('newUserPass').value.trim();
-      const p2 = document.getElementById('newUserPassConfirm').value.trim();
-      if (p1 !== p2) return showToast('Passwords do not match!');
-      state.users.push({
-        name: document.getElementById('newUserName').value.trim(),
-        email: document.getElementById('newUserEmail').value.trim(),
-        mobile: document.getElementById('newUserMobile').value.trim(),
-        username: document.getElementById('newUserLogin').value.trim(),
-        password: p1,
-        role: document.getElementById('newUserRole').value
-      });
-      saveState(); closeUserModal(); e.target.reset(); renderUsers();
-      showToast('User added!');
-    }
     function deleteUser(idx) {
       if (!state.users[idx] || state.users[idx].role === 'Owner') return showToast('Owner cannot be deleted!');
       state.users.splice(idx, 1); saveState(); renderUsers(); showToast('User deleted.');
     }
 
     function renderCompanies() {
-      const box = document.getElementById('companiesList');
-      if (!box) return;
-      const set = new Set();
-      ['fingerprint', 'wpr', 'cwqap', 'cards', 'safety'].forEach(k => {
-        (state[k] || []).forEach(r => {
-          const c = String(r.company || r.companyName || r.fromCompany || '').trim();
-          if (c && !/[\u0600-\u06FF]/.test(c)) set.add(c);
-        });
+      const dd = state.sheetDropdowns || { companies: [], nationalities: [], positions: [] };
+      const custom = state.customDropdowns || { companies: [], nationalities: [], positions: [] };
+
+      ['companies', 'nationalities', 'positions'].forEach(key => {
+        // Show ONLY exact Google Sheet dropdown list (+ items added via web)
+        const list = Array.from(new Set([...(dd[key] || []), ...(custom[key] || [])])).filter(Boolean);
+        const sel = document.getElementById('dropdown-' + key);
+        const cnt = document.getElementById('count-' + key);
+        if (cnt) cnt.textContent = list.length;
+        if (sel) {
+          sel.innerHTML = list.length
+            ? list.map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(v) + '</option>').join('')
+            : '<option value="">-- Sync CWQAP/WPR Web App URL to load DropDown Lists --</option>';
+        }
       });
-      const list = Array.from(set).sort();
-      box.innerHTML = list.length
-        ? list.map(c => '<span class="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold">' + escapeHtml(c) + '</span>').join('')
-        : '<span class="text-xs text-slate-500 font-semibold">No companies found yet.</span>';
+    }
+
+    async function addCustomDropdownItem(key, inputId) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (!val) return showToast('Please enter a name first.');
+      if (!state.customDropdowns) state.customDropdowns = { companies: [], nationalities: [], positions: [] };
+      if (!Array.isArray(state.customDropdowns[key])) state.customDropdowns[key] = [];
+      if (!state.customDropdowns[key].includes(val)) {
+        state.customDropdowns[key].push(val);
+        saveState();
+      }
+      inp.value = '';
+      renderCompanies();
+
+      // Write new dropdown item to Google Sheet "DropDown Lists" if Web App URL is configured
+      const cwqapUrl = (state.syncUrls && state.syncUrls.cwqap) || '';
+      if (cwqapUrl.includes('script.google.com')) {
+        try {
+          await fetch(cwqapUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'addDropdown', key, value: val })
+          });
+          showToast('Added "' + val + '" to Web & Google Sheet!');
+          return;
+        } catch (e) {}
+      }
+      showToast('Added "' + val + '" locally (connect Web App URL to save to Sheet).');
     }
 
     function scrollTable(dx) {
@@ -1051,11 +1097,25 @@
         if (await syncWebApp(urls.cwqap, d => {
           if (Array.isArray(d.cwqap)) state.cwqap = d.cwqap;
           if (Array.isArray(d.wpr)) state.wpr = d.wpr;
+          if (d.dropdowns && typeof d.dropdowns === 'object') state.sheetDropdowns = d.dropdowns;
         })) {
           ok += 2;
         } else {
           const sid = extractGoogleSheetId(urls.cwqap);
           if (sid) {
+            try {
+              const rows = await fetchDirectSheetCsv(sid, 'DropDown Lists');
+              const dd = { companies: [], nationalities: [], positions: [] };
+              rows.slice(1).forEach(r => {
+                const comp = String(r[1] || '').trim();   // Col B
+                const nat = String(r[7] || '').trim();    // Col H
+                const pos = String(r[28] || '').trim();   // Col AC
+                if (comp && !dd.companies.includes(comp)) dd.companies.push(comp);
+                if (nat && !dd.nationalities.includes(nat)) dd.nationalities.push(nat);
+                if (pos && !dd.positions.includes(pos)) dd.positions.push(pos);
+              });
+              state.sheetDropdowns = dd;
+            } catch (e) {}
             try {
               const rows = await fetchDirectSheetCsv(sid, 'CWQAP');
               state.cwqap = rows.slice(2).filter(r => r.some(Boolean)).map((r, i) => {
@@ -1111,6 +1171,7 @@
       } catch (e) { errs.push('cards', 'safety'); }
 
       saveState(); updateDashboardKPIs(); if (SCHEMA[currentTab]) renderSheetTable();
+      if (currentTab === 'companies') renderCompanies();
       if (badge) {
         const tm = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         if (!errs.length && ok > 0) { badge.textContent = 'Live Synced • ' + tm; badge.className = 'px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold whitespace-nowrap'; }
