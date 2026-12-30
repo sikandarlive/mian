@@ -443,84 +443,94 @@
     const SCHEMA = {
       fingerprint: {
         title: 'Fingerprint (Data Sheet 2023-2026)',
-        subtitle: 'Employee ID, English & Arabic Name, Company, Basma, Hired Date, National ID & Mobile.',
+        subtitle: 'S/N, Hired Date, Employee ID, English & Arabic Name, National ID, Mobile, Position, Email, Company & Basma.',
         cols: [
           { key: 'sn', label: 'S/N', cls: 'col-sn text-center' },
+          { key: 'hiredDate', label: 'Hired Date' },
           { key: 'empId', label: 'Employee ID', cls: 'col-id text-center' },
           { key: 'name', label: 'English Name' },
           { key: 'arabicName', label: 'Arabic Name' },
-          { key: 'company', label: 'Company Name' },
-          { key: 'basma', label: 'Basma Status' },
-          { key: 'hiredDate', label: 'Hired Date' },
           { key: 'iqama', label: 'National ID' },
           { key: 'mobile', label: 'Mobile No:' },
           { key: 'position', label: 'Position' },
-          { key: 'email', label: 'Email' },
+          { key: 'email', label: 'email' },
+          { key: 'company', label: 'Company Name' },
+          { key: 'basma', label: 'Basma Status' },
           { key: 'emptyBox', label: 'Empty Box' }
-        ]
-      },
-      wpr: {
-        title: 'WPR Sheet',
-        subtitle: 'Course date, exam date, file no, candidate info & status.',
-        cols: [
-          { key: 'courseDate', label: 'Course Date' },
-          { key: 'examDate', label: 'Exam Date' },
-          { key: 'fileNo', label: 'File No' },
-          { key: 'name', label: 'Name' },
-          { key: 'iqama', label: 'Iqama' },
-          { key: 'mobile', label: 'Mobile' },
-          { key: 'poNo', label: 'PO No' },
-          { key: 'email', label: 'Email' },
-          { key: 'company', label: 'Company' },
-          { key: 'nationality', label: 'Nationality' },
-          { key: 'trainer', label: 'Trainer' },
-          { key: 'resultStatus', label: 'Result Status' }
         ]
       },
       cwqap: {
         title: 'CWQAP Sheet',
-        subtitle: 'Exam codes, occupation, nationality & result status.',
+        subtitle: 'Date, File No, Candidate Name, ID/Iqama, Exam Code, Occupation, Training, Result & Remarks.',
         cols: [
+          { key: 'sn', label: 'S/N', cls: 'col-sn text-center' },
           { key: 'date', label: 'Date' },
           { key: 'fileNo', label: 'File No' },
-          { key: 'name', label: 'Name' },
-          { key: 'iqama', label: 'Iqama' },
-          { key: 'mobile', label: 'Mobile' },
-          { key: 'supervisor', label: 'Supervisor' },
+          { key: 'name', label: 'Candidate Name' },
+          { key: 'iqama', label: 'ID Or Iqama No' },
+          { key: 'mobile', label: 'Mobile No' },
+          { key: 'supervisor', label: 'Supervisor or HR' },
           { key: 'examCode', label: 'Exam Code' },
           { key: 'time', label: 'Time' },
-          { key: 'occupation', label: 'Occupation' },
+          { key: 'occupation', label: 'Exam Occupation' },
           { key: 'nationality', label: 'Nationality' },
-          { key: 'company', label: 'Company' },
+          { key: 'company', label: 'Company Name' },
+          { key: 'educationalRecord', label: 'Educational Record' },
+          { key: 'idExpiryDate', label: 'ID Expiry Date' },
           { key: 'trainingStatus', label: 'Training Status' },
           { key: 'result', label: 'Result' },
+          { key: 'examName', label: 'Exam Name' },
+          { key: 'approvedStatus', label: 'Approved Status' },
+          { key: 'resultStatus', label: 'Result Status' },
+          { key: 'taskStatus', label: 'Task Status' },
           { key: 'remarks', label: 'Remarks' }
+        ]
+      },
+      wpr: {
+        title: 'WPR Sheet',
+        subtitle: 'Course Date, Exam Date, File No, Candidate Info, Company, Trainer & Result Status.',
+        cols: [
+          { key: 'sn', label: 'S/No', cls: 'col-sn text-center' },
+          { key: 'courseDate', label: 'course Date' },
+          { key: 'examDate', label: 'exam date' },
+          { key: 'fileNo', label: 'File No' },
+          { key: 'name', label: 'Name In English' },
+          { key: 'iqama', label: 'ID No' },
+          { key: 'mobile', label: 'Mobile NO' },
+          { key: 'poNo', label: 'PO: NO' },
+          { key: 'email', label: 'Email Id' },
+          { key: 'company', label: 'Company Name' },
+          { key: 'nationality', label: 'Nationality' },
+          { key: 'trainer', label: 'Trainer Name' },
+          { key: 'resultStatus', label: 'Result Status' }
         ]
       },
       cards: {
         title: 'Cards Sheet',
-        subtitle: 'Card receiving, status, payment, issued date & receiver.',
+        subtitle: 'ID Card Receiving Date, Status, Payment, Company, Issued Date, Scan Copy & Receiver.',
         cols: [
-          { key: 'receivingDate', label: 'Receiving Date' },
-          { key: 'name', label: 'Name' },
-          { key: 'iqama', label: 'Iqama' },
-          { key: 'cardStatus', label: 'Card Status' },
+          { key: 'sn', label: 'S/N', cls: 'col-sn text-center' },
+          { key: 'receivingDate', label: 'ID Card Receiving Date' },
+          { key: 'name', label: 'Name In English Or Arabic' },
+          { key: 'iqama', label: 'ID Card OR IQAMA No' },
+          { key: 'cardStatus', label: 'CARD STATUS' },
           { key: 'payment', label: 'Payment' },
-          { key: 'company', label: 'Company' },
+          { key: 'company', label: 'COMPANY NAME' },
           { key: 'card', label: 'Card' },
           { key: 'issuedDate', label: 'Issued Date' },
-          { key: 'scanCopy', label: 'Scan Copy' },
-          { key: 'receiver', label: 'Receiver' },
-          { key: 'poNo', label: 'PO No' }
+          { key: 'scanCopy', label: 'Scan Copy Folder No & Copy Name' },
+          { key: 'receiver', label: 'ID Card Receiver Name & Mobile no' },
+          { key: 'poNo', label: 'PO NO' }
         ]
       },
       safety: {
         title: 'Safety Sheet',
-        subtitle: 'Safety cards, courses, trainer, expiry date & grade.',
+        subtitle: 'Card Number, Course, Trainer, ID Dates, Grade, Status, Certificate & Receiver.',
         cols: [
-          { key: 'cardNumber', label: 'Card Number' },
+          { key: 'sn', label: 'S/N', cls: 'col-sn text-center' },
+          { key: 'cardNumber', label: 'Card_Number' },
           { key: 'name', label: 'Name' },
-          { key: 'iqama', label: 'Iqama' },
+          { key: 'iqama', label: 'iqama' },
           { key: 'nationality', label: 'Nationality' },
           { key: 'fromCompany', label: 'From Company' },
           { key: 'course', label: 'Course' },
@@ -529,8 +539,17 @@
           { key: 'idExpiryDate', label: 'ID Expiry Date' },
           { key: 'grade', label: 'Grade' },
           { key: 'status', label: 'Status' },
+          { key: 'courseDate', label: 'Course Date' },
+          { key: 'examDate', label: 'Exam Date' },
           { key: 'mobile', label: 'Mobile' },
-          { key: 'email', label: 'Email' }
+          { key: 'email', label: 'Email' },
+          { key: 'certTemplateId', label: 'Certificate_template_id' },
+          { key: 'companyName', label: 'Company Name' },
+          { key: 'cardStatus', label: 'CARD STATUS' },
+          { key: 'issuedDate', label: 'Issued Date' },
+          { key: 'scanCopyNo', label: 'Scan Copy No' },
+          { key: 'receiver', label: 'ID Card Receiver Name & Mobile no' },
+          { key: 'creatorName', label: 'ID Creater Name' }
         ]
       }
     };
@@ -562,6 +581,8 @@
       updateDashboardKPIs();
       switchTab('dashboard');
       showToast(`Welcome, ${matched.name}!`);
+      // Auto-sync Google Sheets immediately on login
+      syncAllSheets(true);
     }
 
     function updateDashboardKPIs() {
@@ -672,155 +693,92 @@
     // Helper: Fetch a specific tab from a direct Google Sheet URL as CSV rows
     async function fetchDirectSheetCsv(sheetId, sheetName) {
       const gvizUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
-      const res = await fetch(gvizUrl);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const text = await res.text();
-      return parseCsvRows(text);
-    }
-
-    // Reliable Google Sheets Sync (Supports BOTH Direct Sheet Links AND Apps Script /exec URLs)
-    async function saveAndSyncUrls() {
-      state.syncUrls = {
-        fingerprint: (document.getElementById('syncUrlFingerprint').value || '').trim(),
-        cwqap: (document.getElementById('syncUrlCwqap').value || '').trim(),
-        cards: (document.getElementById('syncUrlCards').value || '').trim()
-      };
-      saveState();
-      closeSyncModal();
-      showToast('Syncing Google Sheets...');
-
-      let okCount = 0;
-      let errMsgs = [];
-
-      // 1. Fingerprint
-      if (state.syncUrls.fingerprint) {
-        try {
-          const sheetId = extractGoogleSheetId(state.syncUrls.fingerprint);
-          if (sheetId && !state.syncUrls.fingerprint.includes('/exec')) {
-            const rows = await fetchDirectSheetCsv(sheetId, 'Data Sheet 2023-2026');
-            const parsed = [];
-            rows.slice(5).forEach((r, idx) => {
-              const sn = String(r[0] || '').trim();
-              const empId = String(r[1] || '').trim();
-              const name = String(r[2] || '').trim();
-              if (!sn && !empId && !name) return;
-              parsed.push({
-                id: empId || (200000 + idx),
-                sn: r[0] || '', empId: r[1] || '', name: r[2] || '', arabicName: r[3] || '',
-                company: r[4] || '', basma: r[5] || '', hiredDate: r[6] || '', iqama: r[7] || '',
-                mobile: r[8] || '', position: r[9] || '', email: r[10] || '', emptyBox: r[11] || ''
-              });
-            });
-            state.fingerprint = parsed;
-            okCount++;
-          } else {
-            const res = await fetch(state.syncUrls.fingerprint);
-            const data = await res.json();
-            if (data && data.ok && Array.isArray(data.records)) {
-              state.fingerprint = data.records;
-              okCount++;
-            } else {
-              errMsgs.push('Fingerprint');
-            }
-          }
-        } catch (err) {
-          errMsgs.push('Fingerprint');
-        }
-      }
-
-      // 2. CWQAP & WPR
-      if (state.syncUrls.cwqap) {
-        try {
-          const sheetId = extractGoogleSheetId(state.syncUrls.cwqap);
-          if (sheetId && !state.syncUrls.cwqap.includes('/exec')) {
-            const cwqapRows = await fetchDirectSheetCsv(sheetId, 'CWQAP');
-            state.cwqap = cwqapRows.slice(2).filter(r => r[0] || r[3] || r[4]).map((r, i) => ({
-              id: String(r[2] || '').trim() || (200000 + i),
-              date: r[1] || '', fileNo: r[2] || '', name: r[3] || '', iqama: r[4] || '',
-              mobile: r[5] || '', supervisor: r[6] || '', examCode: r[7] || '', time: r[8] || '',
-              occupation: r[9] || '', nationality: r[10] || '', company: r[11] || '',
-              trainingStatus: r[14] || '', result: r[15] || '', remarks: r[20] || ''
-            }));
-            const wprRows = await fetchDirectSheetCsv(sheetId, 'WPR');
-            state.wpr = wprRows.slice(3).filter(r => r[0] || r[4] || r[5]).map((r, i) => ({
-              id: String(r[3] || '').trim() || (300000 + i),
-              courseDate: r[1] || '', examDate: r[2] || '', fileNo: r[3] || '', name: r[4] || '',
-              iqama: r[5] || '', mobile: r[6] || '', poNo: r[7] || '', email: r[8] || '',
-              company: r[9] || '', nationality: r[10] || '', trainer: r[11] || '', resultStatus: r[12] || ''
-            }));
-            okCount++;
-          } else {
-            const res = await fetch(state.syncUrls.cwqap);
-            const data = await res.json();
-            if (data && data.ok) {
-              if (Array.isArray(data.cwqap)) state.cwqap = data.cwqap;
-              if (Array.isArray(data.wpr)) state.wpr = data.wpr;
-              okCount++;
-            } else {
-              errMsgs.push('CWQAP/WPR');
-            }
-          }
-        } catch (err) {
-          errMsgs.push('CWQAP/WPR');
-        }
-      }
-
-      // 3. Cards & Safety
-      if (state.syncUrls.cards) {
-        try {
-          const sheetId = extractGoogleSheetId(state.syncUrls.cards);
-          if (sheetId && !state.syncUrls.cards.includes('/exec')) {
-            const cardRows = await fetchDirectSheetCsv(sheetId, 'Cards');
-            state.cards = cardRows.slice(2).filter(r => r[0] || r[2] || r[3]).map((r, i) => ({
-              id: 400000 + i,
-              receivingDate: r[1] || '', name: r[2] || '', iqama: r[3] || '',
-              cardStatus: r[4] || '', payment: r[5] || '', company: r[6] || '',
-              card: r[7] || '', issuedDate: r[8] || '', scanCopy: r[9] || '',
-              receiver: r[10] || '', poNo: r[11] || ''
-            }));
-            const safetyRows = await fetchDirectSheetCsv(sheetId, 'Safety');
-            state.safety = safetyRows.slice(1).filter(r => r[0] || r[2] || r[3]).map((r, i) => ({
-              id: 500000 + i,
-              cardNumber: r[1] || '', name: r[2] || '', iqama: r[3] || '',
-              nationality: r[4] || '', fromCompany: r[5] || '', course: r[6] || '',
-              trainer: r[7] || '', idIssuedDate: r[8] || '', idExpiryDate: r[9] || '',
-              grade: r[10] || '', status: r[11] || '', mobile: r[14] || '', email: r[15] || ''
-            }));
-            okCount++;
-          } else {
-            const res = await fetch(state.syncUrls.cards);
-            const data = await res.json();
-            if (data && data.ok) {
-              if (Array.isArray(data.cards)) state.cards = data.cards;
-              if (Array.isArray(data.safety)) state.safety = data.safety;
-              okCount++;
-            } else {
-              errMsgs.push('Cards/Safety');
-            }
-          }
-        } catch (err) {
-          errMsgs.push('Cards/Safety');
-        }
-      }
-
-      saveState();
-      if (typeof updateDashboardKPIs === 'function') updateDashboardKPIs();
-      if (SCHEMA[currentTab] && typeof renderSheetTable === 'function') renderSheetTable();
-
-      if (errMsgs.length === 0 && okCount > 0) {
-        showToast(`Synced successfully (${okCount} sheet URL(s))!`);
-      } else if (errMsgs.length > 0) {
-        showToast(`Sync error in: ${errMsgs.join(', ')}. Make sure Sheet Share is "Anyone with the link can view".`);
-      } else {
-        showToast('Please paste at least one Google Sheet or Web App URL.');
+      try {
+        const res = await fetch(gvizUrl);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        return parseCsvRows(text);
+      } catch (e) {
+        // Fallback: direct CSV export
+        const exportUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv`;
+        const res2 = await fetch(exportUrl);
+        if (!res2.ok) throw new Error('HTTP ' + res2.status);
+        const text2 = await res2.text();
+        return parseCsvRows(text2);
       }
     }
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        showToast('Storage full! Try removing very large attachments.');
+      } catch (e) {}
+    }
+
+    function saveAndSyncUrls() {
+      state.syncUrls = {
+        fingerprint: (document.getElementById('syncUrlFingerprint').value || '').trim() || defaultState.syncUrls.fingerprint,
+        cwqap: (document.getElementById('syncUrlCwqap').value || '').trim() || defaultState.syncUrls.cwqap,
+        cards: (document.getElementById('syncUrlCards').value || '').trim() || defaultState.syncUrls.cards
+      };
+      saveState();
+      closeSyncModal();
+      syncAllSheets(false);
+    }
+
+    async function syncAllSheets(silent) {
+      const badge = document.getElementById('syncStatusBadge');
+      if (badge) {
+        badge.textContent = 'Syncing...';
+        badge.className = 'px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold whitespace-nowrap';
+      }
+      const urls = state.syncUrls || defaultState.syncUrls;
+      let okCount = 0;
+      const errMsgs = [];
+
+      const mapRows = (rows, cols, startIdx) => {
+        if (!Array.isArray(rows) || rows.length <= startIdx) return [];
+        return rows.slice(startIdx).filter(r => r.some(Boolean)).map((r, i) => {
+          const obj = { id: Date.now() + i };
+          cols.forEach((c, ci) => { obj[c.key] = r[ci] || ''; });
+          return obj;
+        });
+      };
+
+      const targets = [
+        { key: 'fingerprint', url: urls.fingerprint, tab: 'Data Sheet 2023-2026', start: 5 },
+        { key: 'cwqap', url: urls.cwqap, tab: 'CWQAP', start: 2 },
+        { key: 'wpr', url: urls.cwqap, tab: 'WPR', start: 3 },
+        { key: 'cards', url: urls.cards, tab: 'Cards', start: 2 },
+        { key: 'safety', url: urls.cards, tab: 'Safety', start: 1 }
+      ];
+
+      for (const t of targets) {
+        const sheetId = extractGoogleSheetId(t.url);
+        if (!sheetId || !SCHEMA[t.key]) continue;
+        try {
+          const rows = await fetchDirectSheetCsv(sheetId, t.tab);
+          state[t.key] = mapRows(rows, SCHEMA[t.key].cols, t.start);
+          okCount++;
+        } catch (e) {
+          errMsgs.push(t.key);
+        }
+      }
+
+      saveState();
+      updateDashboardKPIs();
+      if (SCHEMA[currentTab]) renderSheetTable();
+      if (badge) {
+        const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        if (errMsgs.length === 0 && okCount > 0) {
+          badge.textContent = `Live Synced • ${nowStr}`;
+          badge.className = 'px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold whitespace-nowrap';
+        } else if (errMsgs.length > 0) {
+          badge.textContent = `Sync Error: ${errMsgs.join(', ')}`;
+          badge.className = 'px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 border border-rose-200 text-[11px] font-bold whitespace-nowrap';
+        }
+      }
+      if (!silent) {
+        showToast(errMsgs.length === 0 ? `Synced ${okCount} sheets!` : `Sync error in: ${errMsgs.join(', ')}`);
       }
     }
 
@@ -1038,6 +996,10 @@
     try {
       applyBrand();
       updateDashboardKPIs();
+      // Auto-sync every 60 seconds in the background while logged in
+      setInterval(() => {
+        if (currentUser) syncAllSheets(true);
+      }, 60000);
     } catch (e) {
       console.error('Init error:', e);
     }
@@ -1062,39 +1024,122 @@
       const filtered = q ? rows.filter(r => Object.values(r).some(v => String(v || '').toLowerCase().includes(q))) : rows;
       if (countEl) countEl.textContent = `(${filtered.length} rows)`;
 
-      head.innerHTML = '<tr>' + cols.map(c => `<th class="px-2 py-2 border border-slate-300 font-bold whitespace-nowrap ${c.cls || ''}">${escapeHtml(c.label)}</th>`).join('') + '</tr>';
+      head.innerHTML = '<tr>' +
+        cols.map(c => `<th class="px-2 py-2 border border-slate-300 font-bold whitespace-nowrap ${c.cls || ''}">${escapeHtml(c.label)}</th>`).join('') +
+        '<th class="px-2 py-2 border border-slate-300 font-bold whitespace-nowrap text-center">Upload</th>' +
+        '<th class="px-2 py-2 border border-slate-300 font-bold whitespace-nowrap text-center">View / Edit / Delete</th>' +
+        '</tr>';
 
       if (filtered.length === 0) {
-        body.innerHTML = `<tr><td colspan="${cols.length}" class="px-4 py-6 text-center text-slate-500 font-bold">No records yet. Click "Sync Google Sheets" to load data.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="${cols.length + 2}" class="px-4 py-6 text-center text-slate-500 font-bold">No records yet. Click "+ Add" or "Sync Google Sheets" to load data.</td></tr>`;
         return;
       }
-      body.innerHTML = filtered.slice(0, 300).map(r =>
-        '<tr class="hover:bg-slate-50">' +
-        cols.map(c => `<td class="px-2 py-1 border border-slate-200 whitespace-nowrap ${c.cls || ''}">${escapeHtml(r[c.key] || '')}</td>`).join('') +
-        '</tr>'
-      ).join('');
+      body.innerHTML = filtered.slice(0, 300).map(r => {
+        const realIdx = rows.indexOf(r);
+        const fileCount = Array.isArray(r.files) ? r.files.length : 0;
+        return '<tr class="hover:bg-slate-50">' +
+          cols.map(c => `<td class="px-2 py-1 border border-slate-200 whitespace-nowrap ${c.cls || ''}">${escapeHtml(r[c.key] || '')}</td>`).join('') +
+          `<td class="px-2 py-1 border border-slate-200 whitespace-nowrap text-center">
+            <button onclick="uploadRowFile(${realIdx})" class="px-2 py-0.5 rounded bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-bold">Upload${fileCount ? ` (${fileCount})` : ''}</button>
+          </td>` +
+          `<td class="px-2 py-1 border border-slate-200 whitespace-nowrap text-center space-x-1">
+            <button onclick="openRecordModal(${realIdx}, 'view')" class="px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-800 text-white text-[10px] font-bold">View</button>
+            <button onclick="openRecordModal(${realIdx}, 'edit')" class="px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold">Edit</button>
+            <button onclick="deleteRecordRow(${realIdx})" class="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold">Delete</button>
+          </td>` +
+          '</tr>';
+      }).join('');
     }
 
-    // --- Missing Toolbar Button Handlers ---
+    let editingRecordIdx = -1;
+    let pendingRecordFiles = [];
+
     function openAddModal() {
+      openRecordModal(-1, 'add');
+    }
+
+    function openRecordModal(idx, mode) {
       if (!SCHEMA[currentTab]) {
         showToast('Please select a sheet tab first (Fingerprint, WPR, CWQAP, Cards, or Safety).');
         return;
       }
-      const rows = state[currentTab] || [];
-      const sampleKeys = rows.length > 0
-        ? Object.keys(rows[0]).filter(k => k !== 'id')
-        : ['name', 'iqama', 'company', 'mobile', 'email', 'status'];
-      document.getElementById('recordModalTitle').textContent = `Add Record — ${SCHEMA[currentTab].title}`;
-      document.getElementById('recordForm').innerHTML = sampleKeys.map(k => `
+      editingRecordIdx = mode === 'edit' ? idx : -1;
+      const rows = Array.isArray(state[currentTab]) ? state[currentTab] : [];
+      const rec = (idx >= 0 && rows[idx]) ? rows[idx] : {};
+      pendingRecordFiles = Array.isArray(rec.files) ? [...rec.files] : [];
+
+      const isView = mode === 'view';
+      const cols = SCHEMA[currentTab].cols || [];
+      const titlePrefix = mode === 'add' ? 'Add Record' : (mode === 'edit' ? 'Edit Record' : 'View Record');
+      document.getElementById('recordModalTitle').textContent = `${titlePrefix} — ${SCHEMA[currentTab].title}`;
+
+      const form = document.getElementById('recordForm');
+      form.innerHTML = cols.map(c => `
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">${escapeHtml(k)}</label>
-          <input name="${escapeHtml(k)}" type="text" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold" />
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">${escapeHtml(c.label)}</label>
+          <input name="${escapeHtml(c.key)}" type="text" value="${escapeHtml(rec[c.key] || '')}" ${isView ? 'readonly' : ''}
+            class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold ${isView ? 'bg-slate-100' : ''}" />
         </div>
-      `).join('');
+      `).join('') + `
+        <div class="sm:col-span-2 border-t pt-3 mt-1">
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Upload Files (Photo / PDF)</label>
+          ${isView ? '' : `<input type="file" multiple accept="image/*,.pdf" onchange="handleModalFileSelect(event)"
+            class="w-full text-xs file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-sky-600 file:text-white file:font-bold" />`}
+          <div id="modalFilesPreview" class="flex flex-wrap gap-1.5 mt-2">
+            ${pendingRecordFiles.length === 0 ? '<span class="text-[11px] text-slate-400">No files attached.</span>' :
+              pendingRecordFiles.map(f => `<span class="px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-800 text-[10px] font-bold">${escapeHtml(f.name)}</span>`).join('')}
+          </div>
+        </div>
+      `;
+
+      const saveBtn = document.getElementById('btnSaveRecord');
+      if (saveBtn) saveBtn.style.display = isView ? 'none' : 'inline-block';
+
       const m = document.getElementById('recordModal');
       m.classList.remove('hidden');
       m.style.display = 'flex';
+    }
+
+    function handleModalFileSelect(e) {
+      const files = Array.from(e.target.files || []);
+      files.forEach(f => {
+        pendingRecordFiles.push({ name: f.name, size: f.size, type: f.type });
+      });
+      const box = document.getElementById('modalFilesPreview');
+      if (box) {
+        box.innerHTML = pendingRecordFiles.map(f =>
+          `<span class="px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-800 text-[10px] font-bold">${escapeHtml(f.name)}</span>`
+        ).join('');
+      }
+    }
+
+    function uploadRowFile(idx) {
+      const rows = Array.isArray(state[currentTab]) ? state[currentTab] : [];
+      if (!rows[idx]) return;
+      const inp = document.createElement('input');
+      inp.type = 'file';
+      inp.multiple = true;
+      inp.accept = 'image/*,.pdf';
+      inp.onchange = e => {
+        const files = Array.from(e.target.files || []);
+        if (files.length === 0) return;
+        if (!Array.isArray(rows[idx].files)) rows[idx].files = [];
+        files.forEach(f => rows[idx].files.push({ name: f.name, size: f.size, type: f.type }));
+        saveState();
+        renderSheetTable();
+        showToast(`${files.length} file(s) attached to row!`);
+      };
+      inp.click();
+    }
+
+    function deleteRecordRow(idx) {
+      const rows = Array.isArray(state[currentTab]) ? state[currentTab] : [];
+      if (!rows[idx]) return;
+      rows.splice(idx, 1);
+      saveState();
+      updateDashboardKPIs();
+      renderSheetTable();
+      showToast('Record deleted!');
     }
 
     function closeRecordModal() {
@@ -1106,17 +1151,26 @@
       e.preventDefault();
       if (!SCHEMA[currentTab]) return;
       const fd = new FormData(e.target);
-      const rec = { id: Date.now() };
+      const rec = editingRecordIdx >= 0 && state[currentTab][editingRecordIdx]
+        ? Object.assign({}, state[currentTab][editingRecordIdx])
+        : { id: Date.now() };
       fd.forEach((v, k) => { rec[k] = String(v || '').trim(); });
+      rec.files = pendingRecordFiles;
       if (!Array.isArray(state[currentTab])) state[currentTab] = [];
-      state[currentTab].unshift(rec);
+      if (editingRecordIdx >= 0) {
+        state[currentTab][editingRecordIdx] = rec;
+        showToast('Record updated!');
+      } else {
+        state[currentTab].unshift(rec);
+        showToast('Record added!');
+      }
       saveState();
       updateDashboardKPIs();
       renderSheetTable();
       closeRecordModal();
-      showToast('Record added!');
     }
 
+    // --- Missing Toolbar Button Handlers ---
     function exportCurrentCSV() {
       if (!SCHEMA[currentTab]) {
         showToast('Please select a sheet tab first to export.');
