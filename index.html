@@ -1034,7 +1034,9 @@
           const sid = extractGoogleSheetId(urls.fingerprint);
           if (sid) {
             const rows = await fetchDirectSheetCsv(sid, 'Data Sheet 2023-2026');
-            state.fingerprint = rows.slice(5).filter(r => r.some(Boolean)).map((r, i) => {
+            // Skip only non-data header rows (keep S/N 1 onwards)
+            const dataRows = rows.filter(r => /^\d+$/.test(String(r[0] || '').trim()));
+            state.fingerprint = (dataRows.length ? dataRows : rows.slice(1)).filter(r => r.some(Boolean)).map((r, i) => {
               const obj = { id: Date.now() + i };
               SCHEMA.fingerprint.cols.forEach((c, ci) => { obj[c.key] = r[ci] || ''; });
               return obj;
