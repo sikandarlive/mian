@@ -984,8 +984,19 @@
         const sheetId = extractGoogleSheetId(t.url);
         if (!sheetId || !SCHEMA[t.key]) continue;
         try {
-          const rows = await fetchSheetViaJsonp(sheetId, t.tab);
-          state[t.key] = mapRows(rows, SCHEMA[t.key].cols);
+          let combinedRows = await fetchSheetViaJsonp(sheetId, t.tab);
+          if (t.key === 'fingerprint') {
+            for (const extraTab of ['Data Sheet 2027', '2027']) {
+              try {
+                const rows2027 = await fetchSheetViaJsonp(sheetId, extraTab);
+                if (Array.isArray(rows2027) && rows2027.length > 0) {
+                  combinedRows = combinedRows.concat(rows2027);
+                  break;
+                }
+              } catch (e27) {}
+            }
+          }
+          state[t.key] = mapRows(combinedRows, SCHEMA[t.key].cols);
           okCount++;
         } catch (e) {
           errMsgs.push(t.key);
