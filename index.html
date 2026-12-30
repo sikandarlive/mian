@@ -259,6 +259,16 @@
           <label class="block font-bold text-slate-700 mb-1">Logo Circle Text</label>
           <input id="editBrandLogoText" type="text" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
         </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Logo Background Color</label>
+            <input id="editBrandLogoBg" type="color" value="#1e3a8a" class="w-full h-9 rounded-lg border border-slate-300 cursor-pointer" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Logo Text Color</label>
+            <input id="editBrandLogoFg" type="color" value="#ffffff" class="w-full h-9 rounded-lg border border-slate-300 cursor-pointer" />
+          </div>
+        </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">Upload Logo Image</label>
           <input type="file" accept="image/*" onchange="handleBrandLogoUpload(event)" class="w-full text-xs file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:font-bold" />
@@ -272,48 +282,20 @@
             <option value="lg">Large</option>
           </select>
         </div>
-      </div>
-      <div class="px-5 py-3 bg-slate-50 border-t flex justify-end gap-2">
-        <button onclick="closeBrandModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold">Cancel</button>
-        <button onclick="saveBrandSettings()" class="px-4 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold">Save Changes</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- RECORD MODAL -->
-  <div id="recordModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4" style="display:none;">
-    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-      <div class="px-5 py-3 bg-slate-50 border-b flex items-center justify-between">
-        <h3 id="recordModalTitle" class="text-sm font-extrabold text-slate-900">Record</h3>
-        <button onclick="closeRecordModal()" class="text-slate-500 hover:text-slate-800 font-bold text-lg">&times;</button>
-      </div>
-      <form id="recordForm" onsubmit="saveRecordForm(event)" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3"></form>
-      <div class="px-5 py-3 bg-slate-50 border-t flex justify-end gap-2">
-        <button type="button" onclick="closeRecordModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold">Close</button>
-        <button type="submit" form="recordForm" id="btnSaveRecord" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Save Record</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- SYNC MODAL -->
-  <div id="syncModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4" style="display:none;">
-    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden">
-      <div class="px-5 py-3 bg-slate-50 border-b flex items-center justify-between">
-        <h3 class="text-sm font-extrabold text-slate-900">Google Sheets Live Sync URLs</h3>
-        <button onclick="closeSyncModal()" class="text-slate-500 hover:text-slate-800 font-bold text-lg">&times;</button>
-      </div>
-      <div class="p-5 space-y-3 text-xs">
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Fingerprint Sheet URL</label>
-          <input id="syncUrlFingerprint" type="url" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
-        </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">CWQAP &amp; WPR Sheet URL</label>
-          <input id="syncUrlCwqap" type="url" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
-        </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Cards &amp; Safety Sheet URL</label>
-          <input id="syncUrlCards" type="url" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Title (Name) Size</label>
+            <select id="editBrandTitleSize" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold">
+              <option value="14px">Small</option>
+              <option value="18px">Normal</option>
+              <option value="22px">Large</option>
+              <option value="26px">Extra Large</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Title (Name) Color</label>
+            <input id="editBrandTitleColor" type="color" value="#0f172a" class="w-full h-9 rounded-lg border border-slate-300 cursor-pointer" />
+          </div>
         </div>
       </div>
       <div class="px-5 py-3 bg-slate-50 border-t flex justify-end gap-2">
@@ -387,6 +369,50 @@
             <label class="flex items-center gap-1.5"><input type="checkbox" id="permCanAdd" checked /> Can Add</label>
             <label class="flex items-center gap-1.5"><input type="checkbox" id="permCanEdit" checked /> Can Edit</label>
             <label class="flex items-center gap-1.5"><input type="checkbox" id="permCanDelete" /> Can Delete</label>
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeUserModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold">Save User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- OWNER EDIT MODAL (Username / Password / Name / Email / Mobile) -->
+  <div id="ownerEditModal" class="fixed inset-0 z-[70] hidden bg-slate-900/60 flex items-center justify-center p-4" style="display:none;">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-3 bg-emerald-50 border-b flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-emerald-900">Edit Owner Account (Username / Password)</h3>
+        <button onclick="closeOwnerEditModal()" class="text-slate-500 hover:text-slate-800 font-bold text-lg">&times;</button>
+      </div>
+      <form onsubmit="saveOwnerCredentials(event)" class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Full Name</label>
+          <input id="ownerEditName" type="text" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Email</label>
+            <input id="ownerEditEmail" type="email" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Mobile No</label>
+            <input id="ownerEditMobile" type="text" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">New Username</label>
+          <input id="ownerEditUser" type="text" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">New Password</label>
+            <input id="ownerEditPass" type="password" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Confirm Password</label>
+            <input id="ownerEditPassConfirm" type="password" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
           </div>
         </div>
         <div class="pt-2 flex justify-end gap-2">
@@ -939,25 +965,55 @@
 
     function applyBrand() {
       const b = state.brand || defaultState.brand;
-      document.getElementById('brandTitle').textContent = b.title || 'THIEP Data Portal';
+      const bt = document.getElementById('brandTitle');
+      const lt = document.getElementById('loginTitle');
+      if (bt) {
+        bt.textContent = b.title || 'THIEP Data Portal';
+        bt.style.fontSize = b.titleSize || '18px';
+        bt.style.color = b.titleColor || '#0f172a';
+      }
+      if (lt) {
+        lt.textContent = b.title || 'THIEP Data Portal';
+        lt.style.color = b.titleColor || '#1e3a8a';
+      }
       document.getElementById('brandSubtitle').textContent = b.subtitle || '';
-      document.getElementById('loginTitle').textContent = b.title || 'THIEP Data Portal';
       document.getElementById('loginSubtitle').textContent = b.subtitle || '';
       document.getElementById('brandLogoText').textContent = b.logoText || 'THIEP';
       document.getElementById('loginLogoText').textContent = b.logoText || 'THIEP';
+
+      const bgColor = b.logoBg || '#1e3a8a';
+      const fgColor = b.logoFg || '#ffffff';
+      ['brandLogoBox', 'loginLogoBox'].forEach(id => {
+        const box = document.getElementById(id);
+        if (box) {
+          box.style.backgroundColor = bgColor;
+          box.style.color = fgColor;
+        }
+      });
+
       const hasImg = Boolean(b.logoImg);
       ['brandLogoImg', 'loginLogoImg'].forEach(id => { const el = document.getElementById(id); if (el) { el.src = b.logoImg || ''; el.classList.toggle('hidden', !hasImg); } });
       ['brandLogoText', 'loginLogoText'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', hasImg); });
       const header = document.getElementById('portalHeader');
       header.classList.remove('brand-sm', 'brand-md', 'brand-lg');
       header.classList.add('brand-' + (b.size || 'md'));
+      const box = document.getElementById('brandLogoBox');
+      if (box) {
+        if (b.size === 'sm') { box.style.width = '32px'; box.style.height = '32px'; box.style.fontSize = '11px'; }
+        else if (b.size === 'lg') { box.style.width = '58px'; box.style.height = '58px'; box.style.fontSize = '16px'; }
+        else { box.style.width = '42px'; box.style.height = '42px'; box.style.fontSize = '13px'; }
+      }
     }
     function openBrandModal() {
       const b = state.brand || defaultState.brand;
       document.getElementById('editBrandTitle').value = b.title || '';
       document.getElementById('editBrandSubtitle').value = b.subtitle || '';
       document.getElementById('editBrandLogoText').value = b.logoText || 'THIEP';
+      document.getElementById('editBrandLogoBg').value = b.logoBg || '#1e3a8a';
+      document.getElementById('editBrandLogoFg').value = b.logoFg || '#ffffff';
       document.getElementById('editBrandSize').value = b.size || 'md';
+      document.getElementById('editBrandTitleSize').value = b.titleSize || '18px';
+      document.getElementById('editBrandTitleColor').value = b.titleColor || '#0f172a';
       pendingLogoData = b.logoImg || '';
       const m = document.getElementById('brandModal'); m.classList.remove('hidden'); m.style.display = 'flex';
     }
@@ -972,8 +1028,12 @@
         title: document.getElementById('editBrandTitle').value.trim() || 'THIEP Data Portal',
         subtitle: document.getElementById('editBrandSubtitle').value.trim(),
         logoText: document.getElementById('editBrandLogoText').value.trim() || 'THIEP',
+        logoBg: document.getElementById('editBrandLogoBg').value || '#1e3a8a',
+        logoFg: document.getElementById('editBrandLogoFg').value || '#ffffff',
         logoImg: pendingLogoData,
-        size: document.getElementById('editBrandSize').value || 'md'
+        size: document.getElementById('editBrandSize').value || 'md',
+        titleSize: document.getElementById('editBrandTitleSize').value || '18px',
+        titleColor: document.getElementById('editBrandTitleColor').value || '#0f172a'
       };
       saveState(); applyBrand(); closeBrandModal(); showToast('Brand saved!');
     }
