@@ -15,9 +15,9 @@
     .table-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
     .table-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
     .table-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
-    .brand-sm #brandLogoBox { width: 32px; height: 32px; font-size: 11px; }
-    .brand-md #brandLogoBox { width: 42px; height: 42px; font-size: 13px; }
-    .brand-lg #brandLogoBox { width: 54px; height: 54px; font-size: 15px; }
+    .brand-sm #brandLogoBox { width: 38px; height: 38px; font-size: 11px; }
+    .brand-md #brandLogoBox { width: 54px; height: 54px; font-size: 13px; }
+    .brand-lg #brandLogoBox { width: 72px; height: 72px; font-size: 15px; }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
@@ -28,12 +28,12 @@
   <!-- LOGIN SCREEN -->
   <div id="loginScreen" class="fixed inset-0 z-50 bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 text-center">
-      <div id="loginLogoBox" class="w-16 h-16 mx-auto rounded-full bg-blue-900 text-white flex items-center justify-center font-extrabold text-sm shadow-lg overflow-hidden mb-3">
+      <div id="loginLogoBox" class="w-20 h-20 mx-auto rounded-full bg-blue-900 text-white flex items-center justify-center font-extrabold text-sm shadow-lg overflow-hidden mb-3 p-1">
         <span id="loginLogoText">THIEP</span>
-        <img id="loginLogoImg" src="" alt="Logo" class="hidden w-full h-full object-cover" />
+        <img id="loginLogoImg" src="" alt="Logo" class="hidden w-full h-full object-contain rounded-full" />
       </div>
       <h1 id="loginTitle" class="text-xl font-extrabold text-blue-900">THIEP Data Portal</h1>
-      <p id="loginSubtitle" class="text-xs text-slate-500 mt-0.5 mb-5">Technical Higher Institute For Engineering &amp; Petroleum — Dammam</p>
+      <p id="loginSubtitle" class="text-sm font-bold text-slate-600 mt-0.5 mb-5">Technical Higher Institute For Engineering &amp; Petroleum — Dammam</p>
       <form onsubmit="handleLogin(event)" class="text-left space-y-3">
         <div>
           <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Username</label>
@@ -57,10 +57,11 @@
   <!-- TOP HEADER -->
   <header id="portalHeader" class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm brand-md">
     <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand / Logo -->
       <div class="flex items-center gap-3">
-        <div id="brandLogoBox" class="rounded-full bg-blue-900 text-white flex items-center justify-center font-extrabold shadow overflow-hidden shrink-0">
+        <div id="brandLogoBox" class="rounded-full bg-blue-900 text-white flex items-center justify-center font-extrabold shadow overflow-hidden shrink-0 p-1">
           <span id="brandLogoText">THIEP</span>
-          <img id="brandLogoImg" src="" alt="Logo" class="hidden w-full h-full object-cover" />
+          <img id="brandLogoImg" src="" alt="Logo" class="hidden w-full h-full object-contain rounded-full" />
         </div>
         <div>
           <div class="flex items-center gap-2 flex-wrap">
@@ -69,28 +70,35 @@
               Edit Logo / Title
             </button>
           </div>
-          <p id="brandSubtitle" class="text-[11px] text-slate-500 font-medium leading-tight">Technical Higher Institute For Engineering &amp; Petroleum — Dammam</p>
+          <p id="brandSubtitle" class="text-sm sm:text-base font-extrabold text-slate-700 leading-tight">Technical Higher Institute For Engineering &amp; Petroleum — Dammam</p>
         </div>
       </div>
 
+      <!-- Right Controls -->
       <div class="flex items-center gap-2 flex-wrap">
         <select id="switchUserSelect" onchange="quickSwitchUser(this.value)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-800 shadow-sm outline-none focus:ring-2 focus:ring-blue-500">
           <option value="Mian">Owner - Mian M Sikandar Ali</option>
         </select>
-        <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm">Switch User</button>
-        <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm">Logout</button>
+        <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm">
+          Switch User
+        </button>
+        <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm">
+          Logout
+        </button>
       </div>
     </div>
 
+    <!-- Action Toolbar Row -->
     <div class="max-w-[1600px] mx-auto px-3 sm:px-5 pb-2 flex items-center gap-1.5 overflow-x-auto">
       <button onclick="switchTab('companies')" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold whitespace-nowrap">Company Data</button>
       <button onclick="triggerBulkUpload()" class="px-3 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold whitespace-nowrap">Upload Photos / PDF</button>
       <button onclick="triggerCsvImport()" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold whitespace-nowrap">Import CSV</button>
       <button onclick="exportCurrentCSV()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold whitespace-nowrap">Export CSV</button>
       <button onclick="syncAllSheets(false)" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold whitespace-nowrap shadow-sm">↻ Sync Google Sheets</button>
-      <span id="syncStatusBadge" onclick="openSyncModal()" title="Click to edit Google Sheet URLs" class="cursor-pointer px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold whitespace-nowrap">Live Synced</span>
+      <button onclick="openSyncModal()" id="syncStatusBadge" title="Click to edit Google Sheet URLs" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold whitespace-nowrap cursor-pointer">Live Synced</button>
     </div>
 
+    <!-- Navigation Tabs -->
     <nav class="max-w-[1600px] mx-auto px-3 sm:px-5 pb-2 flex items-center gap-1.5 overflow-x-auto">
       <button onclick="switchTab('dashboard')" data-tab="dashboard" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition whitespace-nowrap">Dashboard</button>
       <button onclick="switchTab('fingerprint')" data-tab="fingerprint" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition whitespace-nowrap">Fingerprint</button>
@@ -105,7 +113,8 @@
 
   <!-- MAIN CONTENT -->
   <main class="max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-4 flex-1">
-    <!-- DASHBOARD -->
+
+    <!-- DASHBOARD VIEW -->
     <section id="view-dashboard" class="space-y-4">
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
@@ -137,30 +146,34 @@
 
     <!-- SHEET TABLE VIEW -->
     <section id="view-sheet" class="hidden space-y-2">
-      <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 id="sheetTitle" class="text-sm font-extrabold text-slate-900">Sheet</h2>
-          <p id="sheetSubtitle" class="text-[11px] text-slate-500"></p>
+      <div class="sticky top-[132px] z-20 bg-slate-100 pb-2 space-y-2">
+        <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="sheetTitle" class="text-sm font-extrabold text-slate-900">Sheet</h2>
+            <p id="sheetSubtitle" class="text-[11px] text-slate-500"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <input id="searchInput" type="text" placeholder="Search Company, Iqama, Name..." oninput="renderSheetTable()"
+              class="px-3 py-1.5 rounded-full border border-slate-300 text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500 w-44 sm:w-52" />
+            <span class="text-[11px] font-bold text-slate-500">From</span>
+            <input id="dateFrom" type="date" onchange="renderSheetTable()" class="px-2 py-1 rounded-lg border border-slate-300 text-[11px] font-semibold" />
+            <span class="text-[11px] font-bold text-slate-500">to</span>
+            <input id="dateTo" type="date" onchange="renderSheetTable()" class="px-2 py-1 rounded-lg border border-slate-300 text-[11px] font-semibold" />
+            <button onclick="document.getElementById('searchInput').value='';document.getElementById('dateFrom').value='';document.getElementById('dateTo').value='';renderSheetTable();" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[11px] font-bold text-slate-700">Clear</button>
+            <button onclick="openAddModal()" id="btnAddRecord" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Add</button>
+            <button onclick="exportCurrentCSV()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Export</button>
+            <button onclick="downloadExampleCSV()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">Download Example</button>
+            <button onclick="triggerCsvImport()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">CSV Import</button>
+            <button onclick="triggerBulkUpload()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">Upload Files</button>
+          </div>
         </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <input id="searchInput" type="text" placeholder="Search Company, Iqama, Name..." oninput="renderSheetTable()"
-            class="px-3 py-1.5 rounded-full border border-slate-300 text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500 w-44 sm:w-52" />
-          <input id="dateFrom" type="date" onchange="renderSheetTable()" class="px-2 py-1 rounded-lg border border-slate-300 text-[11px] font-semibold" />
-          <input id="dateTo" type="date" onchange="renderSheetTable()" class="px-2 py-1 rounded-lg border border-slate-300 text-[11px] font-semibold" />
-          <button onclick="document.getElementById('searchInput').value='';document.getElementById('dateFrom').value='';document.getElementById('dateTo').value='';renderSheetTable();" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[11px] font-bold text-slate-700">Clear</button>
-          <button onclick="openAddModal()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Add</button>
-          <button onclick="exportCurrentCSV()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Export</button>
-          <button onclick="downloadExampleCSV()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">Download Example</button>
-          <button onclick="triggerCsvImport()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">CSV Import</button>
-          <button onclick="triggerBulkUpload()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">Upload Files</button>
-        </div>
-      </div>
 
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm px-3 py-1.5 flex items-center justify-between">
-        <span class="text-[11px] font-bold text-slate-600">Scroll Table: <span id="rowCount" class="text-blue-700">(0 rows)</span></span>
-        <div class="flex items-center gap-1">
-          <button onclick="scrollTable(-320)" class="px-2 py-0.5 rounded bg-slate-800 text-white text-[10px] font-bold">◀ Left</button>
-          <button onclick="scrollTable(320)" class="px-2 py-0.5 rounded bg-slate-800 text-white text-[10px] font-bold">Right ▶</button>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm px-3 py-1.5 flex items-center justify-between">
+          <span class="text-[11px] font-bold text-slate-600">Scroll Table: <span id="rowCount" class="text-blue-700">(0 rows)</span></span>
+          <div class="flex items-center gap-1">
+            <button onclick="scrollTable(-320)" class="px-2 py-0.5 rounded bg-slate-800 text-white text-[10px] font-bold">◀ Left</button>
+            <button onclick="scrollTable(320)" class="px-2 py-0.5 rounded bg-slate-800 text-white text-[10px] font-bold">Right ▶</button>
+          </div>
         </div>
       </div>
 
@@ -174,39 +187,36 @@
       </div>
     </section>
 
-    <!-- COMPANIES VIEW -->
+    <!-- COMPANIES & DROPDOWNS VIEW -->
     <section id="view-companies" class="hidden space-y-3">
-      <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm space-y-4">
+      <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-4">
         <div>
           <h2 class="text-sm font-extrabold text-slate-900">Companies &amp; Dropdown Lists</h2>
-          <p class="text-[11px] text-slate-500">All unique items extracted from Google Sheets are shown as clean dropdowns. Add new items below.</p>
+          <p class="text-[11px] text-slate-500">Clean dropdown lists synced from Google Sheets (`DropDown Lists` tab). Add new items below.</p>
         </div>
-
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <label class="block text-xs font-extrabold text-blue-900">Company Name Dropdown (<span id="count-companies">0</span>)</label>
-            <select id="dropdown-companies" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500"></select>
+          <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2">
+            <label class="block text-xs font-extrabold text-slate-800">Company Name Dropdown (<span id="ddCompanyCount">0</span>)</label>
+            <select id="ddCompanySelect" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold"></select>
             <div class="flex gap-1.5">
-              <input id="add-company-input" type="text" placeholder="Add new company..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500" />
-              <button onclick="addCustomDropdownItem('companies', 'add-company-input')" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold">+ Add</button>
+              <input id="ddCompanyInput" type="text" placeholder="Add new company..." class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold" />
+              <button onclick="addCustomDropdownItem('companies', 'ddCompanyInput')" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold">+ Add</button>
             </div>
           </div>
-
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <label class="block text-xs font-extrabold text-emerald-900">Nationality Dropdown (<span id="count-nationalities">0</span>)</label>
-            <select id="dropdown-nationalities" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2">
+            <label class="block text-xs font-extrabold text-slate-800">Nationality Dropdown (<span id="ddNationalityCount">0</span>)</label>
+            <select id="ddNationalitySelect" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold"></select>
             <div class="flex gap-1.5">
-              <input id="add-nationality-input" type="text" placeholder="Add new nationality..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold outline-none focus:ring-2 focus:ring-emerald-500" />
-              <button onclick="addCustomDropdownItem('nationalities', 'add-nationality-input')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Add</button>
+              <input id="ddNationalityInput" type="text" placeholder="Add new nationality..." class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold" />
+              <button onclick="addCustomDropdownItem('nationalities', 'ddNationalityInput')" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">+ Add</button>
             </div>
           </div>
-
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <label class="block text-xs font-extrabold text-indigo-900">Trainer / Position Dropdown (<span id="count-positions">0</span>)</label>
-            <select id="dropdown-positions" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2">
+            <label class="block text-xs font-extrabold text-slate-800">Trainer / Position Dropdown (<span id="ddPositionCount">0</span>)</label>
+            <select id="ddPositionSelect" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold"></select>
             <div class="flex gap-1.5">
-              <input id="add-position-input" type="text" placeholder="Add trainer / position..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold outline-none focus:ring-2 focus:ring-indigo-500" />
-              <button onclick="addCustomDropdownItem('positions', 'add-position-input')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Add</button>
+              <input id="ddPositionInput" type="text" placeholder="Add trainer / position..." class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold" />
+              <button onclick="addCustomDropdownItem('positions', 'ddPositionInput')" class="px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold">+ Add</button>
             </div>
           </div>
         </div>
@@ -220,7 +230,9 @@
           <h2 class="text-sm font-extrabold text-slate-900">Users &amp; Permissions</h2>
           <p class="text-[11px] text-slate-500">Add Admin, Staff, or Viewer accounts. Only Owner can edit Owner username &amp; password.</p>
         </div>
-        <button onclick="openUserModal()" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold">+ Add Member / Admin</button>
+        <button onclick="openUserModal()" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold">
+          + Add Member / Admin
+        </button>
       </div>
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
         <table class="w-full text-left text-xs border-collapse">
@@ -237,26 +249,27 @@
         </table>
       </div>
     </section>
+
   </main>
 
-  <!-- BRAND MODAL -->
-  <div id="brandModal" class="fixed inset-0 z-[60] hidden bg-slate-900/60 flex items-center justify-center p-4" style="display:none;">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+  <!-- BRAND / LOGO EDITOR MODAL -->
+  <div id="brandModal" class="fixed inset-0 z-[60] hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" style="display:none;">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
       <div class="px-5 py-3 bg-slate-50 border-b flex items-center justify-between">
         <h3 class="text-sm font-extrabold text-slate-900">Edit Logo, Title &amp; Banner Size</h3>
         <button onclick="closeBrandModal()" class="text-slate-500 hover:text-slate-800 font-bold text-lg">&times;</button>
       </div>
-      <div class="p-5 space-y-3 text-xs">
+      <div class="p-5 space-y-3 text-xs overflow-y-auto">
         <div>
           <label class="block font-bold text-slate-700 mb-1">Portal Title</label>
           <input id="editBrandTitle" type="text" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Subtitle</label>
+          <label class="block font-bold text-slate-700 mb-1">Subtitle (Institute Name)</label>
           <input id="editBrandSubtitle" type="text" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Logo Circle Text</label>
+          <label class="block font-bold text-slate-700 mb-1">Logo Circle Text (if no image)</label>
           <input id="editBrandLogoText" type="text" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
         </div>
         <div class="grid grid-cols-2 gap-2">
@@ -266,12 +279,13 @@
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">Logo Text Color</label>
-            <input id="editBrandLogoFg" type="color" value="#ffffff" class="w-full h-9 rounded-lg border border-slate-300 cursor-pointer" />
+            <input id="editBrandLogoColor" type="color" value="#ffffff" class="w-full h-9 rounded-lg border border-slate-300 cursor-pointer" />
           </div>
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">Upload Logo Image</label>
-          <input type="file" accept="image/*" onchange="handleBrandLogoUpload(event)" class="w-full text-xs file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:font-bold" />
+          <input type="file" accept="image/*" onchange="handleBrandLogoUpload(event)"
+            class="w-full text-xs file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:font-bold" />
           <button type="button" onclick="removeBrandLogo()" class="mt-1.5 text-rose-600 font-bold hover:underline">Remove Logo Image</button>
         </div>
         <div>
@@ -286,10 +300,10 @@
           <div>
             <label class="block font-bold text-slate-700 mb-1">Title (Name) Size</label>
             <select id="editBrandTitleSize" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold">
-              <option value="14px">Small</option>
-              <option value="18px">Normal</option>
-              <option value="22px">Large</option>
-              <option value="26px">Extra Large</option>
+              <option value="16px">Small</option>
+              <option value="20px">Normal</option>
+              <option value="24px">Large</option>
+              <option value="28px">Extra Large</option>
             </select>
           </div>
           <div>
@@ -301,6 +315,93 @@
       <div class="px-5 py-3 bg-slate-50 border-t flex justify-end gap-2">
         <button onclick="closeBrandModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold">Cancel</button>
         <button onclick="saveBrandSettings()" class="px-4 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OWNER EDIT MODAL -->
+  <div id="ownerEditModal" class="fixed inset-0 z-[70] hidden bg-slate-900/60 flex items-center justify-center p-4" style="display:none;">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-3 bg-slate-50 border-b flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-slate-900">Edit Owner Username &amp; Password</h3>
+        <button onclick="closeOwnerEditModal()" class="text-slate-500 hover:text-slate-800 font-bold text-lg">&times;</button>
+      </div>
+      <form onsubmit="saveOwnerCredentials(event)" class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Full Name</label>
+          <input id="ownerEditName" type="text" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Email</label>
+            <input id="ownerEditEmail" type="email" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Mobile No</label>
+            <input id="ownerEditMobile" type="text" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">New Username</label>
+          <input id="ownerEditUser" type="text" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">New Password</label>
+            <input id="ownerEditPass" type="password" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Confirm Password</label>
+            <input id="ownerEditPassConfirm" type="password" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeOwnerEditModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Save Owner Credentials</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT / VIEW RECORD MODAL -->
+  <div id="recordModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" style="display:none;">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-3 bg-slate-50 border-b flex items-center justify-between">
+        <h3 id="recordModalTitle" class="text-sm font-extrabold text-slate-900">Record</h3>
+        <button onclick="closeRecordModal()" class="text-slate-500 hover:text-slate-800 font-bold text-lg">&times;</button>
+      </div>
+      <form id="recordForm" onsubmit="saveRecordForm(event)" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3"></form>
+      <div class="px-5 py-3 bg-slate-50 border-t flex justify-end gap-2">
+        <button type="button" onclick="closeRecordModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold">Close</button>
+        <button type="submit" form="recordForm" id="btnSaveRecord" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Save Record</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SYNC MODAL -->
+  <div id="syncModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4" style="display:none;">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-3 bg-slate-50 border-b flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-slate-900">Google Sheets Live Sync URLs</h3>
+        <button onclick="closeSyncModal()" class="text-slate-500 hover:text-slate-800 font-bold text-lg">&times;</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Fingerprint Sheet URL</label>
+          <input id="syncUrlFingerprint" type="url" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">CWQAP &amp; WPR Sheet URL</label>
+          <input id="syncUrlCwqap" type="url" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Cards &amp; Safety Sheet URL</label>
+          <input id="syncUrlCards" type="url" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t flex justify-end gap-2">
+        <button onclick="closeSyncModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold">Close</button>
+        <button onclick="saveAndSyncUrls()" class="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">Save &amp; Sync Now</button>
       </div>
     </div>
   </div>
@@ -320,11 +421,11 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block font-bold text-slate-700 mb-1">Email</label>
-            <input id="newUserEmail" type="email" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+            <input id="newUserEmail" type="email" placeholder="name@example.com" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">Mobile No</label>
-            <input id="newUserMobile" type="text" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+            <input id="newUserMobile" type="text" placeholder="05XXXXXXXX" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
           </div>
         </div>
         <div>
@@ -338,7 +439,7 @@
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">Confirm Password</label>
-            <input id="newUserPassConfirm" type="password" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+            <input id="newUserPassConfirm" type="password" required placeholder="Re-enter password" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
           </div>
         </div>
         <div>
@@ -379,82 +480,43 @@
     </div>
   </div>
 
-  <!-- OWNER EDIT MODAL (Username / Password / Name / Email / Mobile) -->
-  <div id="ownerEditModal" class="fixed inset-0 z-[70] hidden bg-slate-900/60 flex items-center justify-center p-4" style="display:none;">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
-      <div class="px-5 py-3 bg-emerald-50 border-b flex items-center justify-between">
-        <h3 class="text-sm font-extrabold text-emerald-900">Edit Owner Account (Username / Password)</h3>
-        <button onclick="closeOwnerEditModal()" class="text-slate-500 hover:text-slate-800 font-bold text-lg">&times;</button>
-      </div>
-      <form onsubmit="saveOwnerCredentials(event)" class="p-5 space-y-3 text-xs">
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Full Name</label>
-          <input id="ownerEditName" type="text" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Email</label>
-            <input id="ownerEditEmail" type="email" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Mobile No</label>
-            <input id="ownerEditMobile" type="text" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
-          </div>
-        </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">New Username</label>
-          <input id="ownerEditUser" type="text" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">New Password</label>
-            <input id="ownerEditPass" type="password" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Confirm Password</label>
-            <input id="ownerEditPassConfirm" type="password" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-semibold" />
-          </div>
-        </div>
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeOwnerEditModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold">Cancel</button>
-          <button type="submit" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Save Owner</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <script>
-    const STORAGE_KEY = 'thiep_data_portal_v1';
-    const defaultOwner = {
-      name: 'Mian M Sikandar Ali',
-      email: 'Sikandar.live@gmail.com',
-      mobile: '0590144333',
-      username: 'Mian',
-      password: 'Apple@44333',
-      role: 'Owner',
-      allowedTabs: ['dashboard', 'fingerprint', 'wpr', 'cwqap', 'cards', 'safety', 'companies', 'users'],
-      perms: { canAdd: true, canEdit: true, canDelete: true }
-    };
-
+    const STORAGE_KEY = 'thiep_data_portal_v2';
     const defaultState = {
       brand: {
         title: 'THIEP Data Portal',
         subtitle: 'Technical Higher Institute For Engineering & Petroleum — Dammam',
         logoText: 'THIEP',
         logoImg: '',
-        size: 'md'
+        logoBg: '#1e3a8a',
+        logoColor: '#ffffff',
+        size: 'md',
+        titleSize: '20px',
+        titleColor: '#0f172a'
       },
       syncUrls: {
         fingerprint: 'https://docs.google.com/spreadsheets/d/1tm6FTJPBLojvqy9hzWrv-D7CMcbZpdhNIyqfGt6nf0Q/edit?gid=480885827#gid=480885827',
         cwqap: 'https://docs.google.com/spreadsheets/d/1aG1W4LdgkmubiMARWkN5ewWRuPuXFQSoJiuXG39K_X0/edit?gid=459651560#gid=459651560',
         cards: 'https://docs.google.com/spreadsheets/d/1gG5k-EJIE-c3xlOCvmvyetOk6IGX9NyBW0s370B5OQo/edit?gid=693561783#gid=693561783'
       },
+      dropdowns: { companies: [], nationalities: [], positions: [] },
       fingerprint: [],
       wpr: [],
       cwqap: [],
       cards: [],
       safety: [],
-      users: [Object.assign({}, defaultOwner)]
+      users: [
+        {
+          name: 'Mian M Sikandar Ali',
+          email: 'Sikandar.live@gmail.com',
+          mobile: '0590144333',
+          username: 'Mian',
+          password: 'Apple@44333',
+          role: 'Owner',
+          allowedTabs: ['dashboard', 'fingerprint', 'wpr', 'cwqap', 'cards', 'safety', 'companies', 'users'],
+          perms: { canAdd: true, canEdit: true, canDelete: true }
+        }
+      ]
     };
 
     let state = Object.assign({}, defaultState);
@@ -462,20 +524,16 @@
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
       if (saved && typeof saved === 'object') {
         state = Object.assign({}, defaultState, saved);
+        if (!Array.isArray(state.users) || state.users.length === 0) state.users = defaultState.users;
+        if (!state.dropdowns) state.dropdowns = { companies: [], nationalities: [], positions: [] };
       }
     } catch (e) {}
 
-    if (!Array.isArray(state.users) || state.users.length === 0) {
-      state.users = [Object.assign({}, defaultOwner)];
-    } else {
-      const oIdx = state.users.findIndex(x => x.role === 'Owner');
-      if (oIdx === -1) state.users.unshift(Object.assign({}, defaultOwner));
-      else if (state.users[oIdx].username === 'owner' && state.users[oIdx].password === '0000') {
-        state.users[oIdx] = Object.assign({}, defaultOwner);
-      }
-    }
-
     state.syncUrls = Object.assign({}, defaultState.syncUrls, state.syncUrls || {});
+    if (!state.syncUrls.fingerprint) state.syncUrls.fingerprint = defaultState.syncUrls.fingerprint;
+    if (!state.syncUrls.cwqap) state.syncUrls.cwqap = defaultState.syncUrls.cwqap;
+    if (!state.syncUrls.cards) state.syncUrls.cards = defaultState.syncUrls.cards;
+
     let currentTab = 'dashboard';
     let currentUser = null;
     let pendingLogoData = '';
@@ -596,8 +654,22 @@
       }
     };
 
+    const SHEET_COL_DEFS = {
+      fingerprint: ['sn', 'empId', 'name', 'arabicName', 'company', 'basma', 'hiredDate', 'iqama', 'mobile', 'position', 'email'],
+      wpr: ['courseDate', 'examDate', 'fileNo', 'name', 'iqama', 'mobile', 'poNo', 'email', 'company', 'nationality', 'trainer', 'resultStatus'],
+      cwqap: ['date', 'fileNo', 'name', 'iqama', 'mobile', 'supervisor', 'examCode', 'time', 'occupation', 'nationality', 'company', 'trainingStatus', 'result', 'remarks'],
+      cards: ['receivingDate', 'name', 'iqama', 'cardStatus', 'payment', 'company', 'card', 'issuedDate', 'scanCopy', 'receiver', 'poNo'],
+      safety: ['cardNumber', 'name', 'iqama', 'nationality', 'fromCompany', 'course', 'trainer', 'idIssuedDate', 'idExpiryDate', 'grade', 'status', 'mobile', 'email']
+    };
+
+    function isArabicText(str) {
+      return /[\u0600-\u06FF]/.test(String(str || ''));
+    }
+
     function escapeHtml(str) {
-      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     function showToast(msg) {
@@ -610,7 +682,9 @@
     }
 
     function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
     }
 
     function handleLogin(e) {
@@ -618,6 +692,7 @@
       const u = (document.getElementById('loginUser').value || '').trim().toLowerCase();
       const p = (document.getElementById('loginPass').value || '').trim();
       const err = document.getElementById('loginError');
+
       const matched = (state.users || []).find(x => String(x.username || '').toLowerCase() === u && String(x.password || '') === p);
       if (!matched) {
         if (err) err.classList.remove('hidden');
@@ -629,7 +704,7 @@
       if (ls) { ls.classList.add('hidden'); ls.style.display = 'none'; }
       updateDashboardKPIs();
       switchTab('dashboard');
-      showToast('Welcome, ' + matched.name + '!');
+      showToast(`Welcome, ${matched.name}!`);
       syncAllSheets(true);
     }
 
@@ -641,7 +716,7 @@
 
     function quickSwitchUser(val) {
       const u = (state.users || []).find(x => x.username === val);
-      if (u) { currentUser = u; showToast('Switched to ' + u.name); }
+      if (u) { currentUser = u; showToast(`Switched to ${u.name}`); }
     }
 
     function updateDashboardKPIs() {
@@ -676,41 +751,44 @@
     function renderUsers() {
       const tbody = document.getElementById('usersTableBody');
       if (!tbody) return;
-      const isOwner = Boolean(currentUser && currentUser.role === 'Owner');
+      const isOwnerLoggedIn = Boolean(currentUser && currentUser.role === 'Owner');
       tbody.innerHTML = (state.users || []).map((u, i) => {
-        let action = '';
+        let actionHtml = '';
         if (u.role === 'Owner') {
-          action = isOwner
-            ? '<button onclick="openOwnerEditModal()" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold">Edit Username / Password</button>'
-            : '<span class="text-slate-400 font-bold">Protected (Owner Only)</span>';
+          actionHtml = isOwnerLoggedIn
+            ? `<button onclick="openOwnerEditModal()" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">Edit Username / Password</button>`
+            : `<span class="text-slate-400 font-bold">Protected (Owner Only)</span>`;
         } else {
-          action = '<button onclick="deleteUser(' + i + ')" class="text-rose-600 font-bold hover:underline">Delete</button>';
+          actionHtml = `<button onclick="deleteUser(${i})" class="text-rose-600 font-bold hover:underline">Delete</button>`;
         }
-        return '<tr class="hover:bg-slate-50">' +
-          '<td class="px-3 py-2 font-bold">' + escapeHtml(u.name || '') + '</td>' +
-          '<td class="px-3 py-2">' + escapeHtml(u.username || '') + '</td>' +
-          '<td class="px-3 py-2 text-[11px] text-slate-600">' + escapeHtml(u.email || '-') + '<br>' + escapeHtml(u.mobile || '-') + '</td>' +
-          '<td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-[10px]">' + escapeHtml(u.role || '') + '</span></td>' +
-          '<td class="px-3 py-2">' + action + '</td></tr>';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-bold">${escapeHtml(u.name)}</td>
+            <td class="px-3 py-2">${escapeHtml(u.username)}</td>
+            <td class="px-3 py-2 text-[11px] text-slate-600">${escapeHtml(u.email || '-')}<br>${escapeHtml(u.mobile || '-')}</td>
+            <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-[10px]">${escapeHtml(u.role)}</span></td>
+            <td class="px-3 py-2">${actionHtml}</td>
+          </tr>`;
       }).join('');
     }
 
     function openOwnerEditModal() {
-      if (!currentUser || currentUser.role !== 'Owner') return showToast('Only Owner can edit Owner account!');
-      const o = (state.users || []).find(u => u.role === 'Owner') || currentUser;
-      document.getElementById('ownerEditName').value = o.name || '';
-      document.getElementById('ownerEditEmail').value = o.email || '';
-      document.getElementById('ownerEditMobile').value = o.mobile || '';
-      document.getElementById('ownerEditUser').value = o.username || '';
-      document.getElementById('ownerEditPass').value = o.password || '';
-      document.getElementById('ownerEditPassConfirm').value = o.password || '';
+      if (!currentUser || currentUser.role !== 'Owner') return;
+      const owner = (state.users || []).find(x => x.role === 'Owner');
+      if (!owner) return;
+      document.getElementById('ownerEditName').value = owner.name || '';
+      document.getElementById('ownerEditEmail').value = owner.email || '';
+      document.getElementById('ownerEditMobile').value = owner.mobile || '';
+      document.getElementById('ownerEditUser').value = owner.username || '';
+      document.getElementById('ownerEditPass').value = owner.password || '';
+      document.getElementById('ownerEditPassConfirm').value = owner.password || '';
       const m = document.getElementById('ownerEditModal');
       m.classList.remove('hidden'); m.style.display = 'flex';
     }
 
     function closeOwnerEditModal() {
       const m = document.getElementById('ownerEditModal');
-      if (m) { m.classList.add('hidden'); m.style.display = 'none'; }
+      m.classList.add('hidden'); m.style.display = 'none';
     }
 
     function saveOwnerCredentials(e) {
@@ -718,20 +796,284 @@
       if (!currentUser || currentUser.role !== 'Owner') return;
       const p1 = document.getElementById('ownerEditPass').value.trim();
       const p2 = document.getElementById('ownerEditPassConfirm').value.trim();
-      if (p1 !== p2) return showToast('Passwords do not match!');
-      const idx = (state.users || []).findIndex(u => u.role === 'Owner');
-      if (idx !== -1) {
-        state.users[idx] = Object.assign({}, state.users[idx], {
-          name: document.getElementById('ownerEditName').value.trim(),
-          email: document.getElementById('ownerEditEmail').value.trim(),
-          mobile: document.getElementById('ownerEditMobile').value.trim(),
-          username: document.getElementById('ownerEditUser').value.trim(),
-          password: p1
-        });
-        currentUser = state.users[idx];
+      if (p1 !== p2) { showToast('Passwords do not match!'); return; }
+      const ownerIdx = (state.users || []).findIndex(x => x.role === 'Owner');
+      if (ownerIdx === -1) return;
+      state.users[ownerIdx].name = document.getElementById('ownerEditName').value.trim();
+      state.users[ownerIdx].email = document.getElementById('ownerEditEmail').value.trim();
+      state.users[ownerIdx].mobile = document.getElementById('ownerEditMobile').value.trim();
+      state.users[ownerIdx].username = document.getElementById('ownerEditUser').value.trim();
+      state.users[ownerIdx].password = p1;
+      currentUser = state.users[ownerIdx];
+      saveState();
+      renderUsers();
+      closeOwnerEditModal();
+      showToast('Owner credentials updated!');
+    }
+
+    function deleteUser(idx) {
+      if (!state.users || !state.users[idx] || state.users[idx].role === 'Owner') {
+        showToast('Owner cannot be deleted!');
+        return;
       }
-      saveState(); closeOwnerEditModal(); renderUsers();
-      showToast('Owner username & password updated!');
+      state.users.splice(idx, 1);
+      saveState();
+      renderUsers();
+      showToast('User deleted.');
+    }
+
+    function renderCompanies() {
+      const fill = (selId, cntId, items) => {
+        const sel = document.getElementById(selId);
+        const cnt = document.getElementById(cntId);
+        const clean = Array.isArray(items) ? items : [];
+        if (cnt) cnt.textContent = clean.length;
+        if (!sel) return;
+        if (clean.length === 0) {
+          sel.innerHTML = '<option value="">-- Sync Google Sheets to load DropDown Lists --</option>';
+          return;
+        }
+        sel.innerHTML = clean.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+      };
+      fill('ddCompanySelect', 'ddCompanyCount', state.dropdowns?.companies);
+      fill('ddNationalitySelect', 'ddNationalityCount', state.dropdowns?.nationalities);
+      fill('ddPositionSelect', 'ddPositionCount', state.dropdowns?.positions);
+    }
+
+    async function addCustomDropdownItem(key, inputId) {
+      const inp = document.getElementById(inputId);
+      const val = (inp?.value || '').trim();
+      if (!val) { showToast('Please enter a name first.'); return; }
+      if (!state.dropdowns) state.dropdowns = { companies: [], nationalities: [], positions: [] };
+      if (!Array.isArray(state.dropdowns[key])) state.dropdowns[key] = [];
+      if (!state.dropdowns[key].includes(val)) {
+        state.dropdowns[key].push(val);
+        saveState();
+        renderCompanies();
+      }
+      if (inp) inp.value = '';
+      showToast(`Added "${val}" to dropdown!`);
+
+      const url = state.syncUrls?.cwqap || '';
+      if (url.includes('script.google.com/macros/')) {
+        try {
+          await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'addDropdown', key, value: val })
+          });
+          showToast(`Saved "${val}" to Google Sheet!`);
+        } catch (e) {}
+      }
+    }
+
+    function extractGoogleSheetId(url) {
+      const m = String(url || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      return m ? m[1] : null;
+    }
+
+    function fetchSheetViaJsonp(sheetId, sheetName) {
+      return new Promise((resolve, reject) => {
+        const cbName = 'gviz_cb_' + Math.random().toString(36).slice(2, 9);
+        const script = document.createElement('script');
+        const timeout = setTimeout(() => { cleanup(); reject(new Error('timeout')); }, 15000);
+        const cleanup = () => { clearTimeout(timeout); delete window[cbName]; if (script.parentNode) script.parentNode.removeChild(script); };
+        window[cbName] = (resp) => {
+          cleanup();
+          if (!resp || !resp.table || !Array.isArray(resp.table.rows)) { reject(new Error('bad json')); return; }
+          const rows = resp.table.rows.map(r => (r.c || []).map(cell => (cell && cell.f != null) ? String(cell.f) : (cell && cell.v != null ? String(cell.v) : '')));
+          resolve(rows);
+        };
+        script.onerror = () => { cleanup(); reject(new Error('load error')); };
+        script.src = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json;responseHandler:${cbName}&sheet=${encodeURIComponent(sheetName)}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function syncAllSheets(silent) {
+      const badge = document.getElementById('syncStatusBadge');
+      if (badge) {
+        badge.textContent = 'Syncing...';
+        badge.className = 'px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold whitespace-nowrap cursor-pointer';
+      }
+      const urls = state.syncUrls || defaultState.syncUrls;
+      let okCount = 0;
+      const errMsgs = [];
+
+      const mapRows = (rows, cols) => {
+        if (!Array.isArray(rows)) return [];
+        return rows.filter(r => r.some(Boolean)).map((r, i) => {
+          const obj = { id: Date.now() + i };
+          cols.forEach((c, ci) => { obj[c.key] = r[ci] || ''; });
+          return obj;
+        });
+      };
+
+      const targets = [
+        { key: 'fingerprint', url: urls.fingerprint, tab: 'Data Sheet 2023-2026' },
+        { key: 'cwqap', url: urls.cwqap, tab: 'CWQAP' },
+        { key: 'wpr', url: urls.cwqap, tab: 'WPR' },
+        { key: 'cards', url: urls.cards, tab: 'Cards' },
+        { key: 'safety', url: urls.cards, tab: 'Safety' }
+      ];
+
+      for (const t of targets) {
+        const sheetId = extractGoogleSheetId(t.url);
+        if (!sheetId || !SCHEMA[t.key]) continue;
+        try {
+          const rows = await fetchSheetViaJsonp(sheetId, t.tab);
+          state[t.key] = mapRows(rows, SCHEMA[t.key].cols);
+          okCount++;
+        } catch (e) {
+          errMsgs.push(t.key);
+        }
+      }
+
+      const ddSheetId = extractGoogleSheetId(urls.cwqap);
+      if (ddSheetId) {
+        try {
+          const ddRows = await fetchSheetViaJsonp(ddSheetId, 'DropDown Lists');
+          const getCol = (idx) => [...new Set(ddRows.map(r => String(r[idx] || '').trim()).filter(Boolean))];
+          state.dropdowns = {
+            companies: getCol(1),
+            nationalities: getCol(7),
+            positions: getCol(28)
+          };
+        } catch (e) {}
+      }
+
+      saveState();
+      updateDashboardKPIs();
+      if (currentTab === 'companies') renderCompanies();
+      if (SCHEMA[currentTab]) renderSheetTable();
+      if (badge) {
+        const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        if (errMsgs.length === 0 && okCount > 0) {
+          badge.textContent = `Live Synced • ${nowStr}`;
+          badge.className = 'px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold whitespace-nowrap cursor-pointer';
+        } else if (errMsgs.length > 0) {
+          badge.textContent = `Sync Error: ${errMsgs.join(', ')}`;
+          badge.className = 'px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 border border-rose-200 text-[11px] font-bold whitespace-nowrap cursor-pointer';
+        }
+      }
+      if (!silent) {
+        showToast(errMsgs.length === 0 ? `Synced ${okCount} sheets!` : `Sync error in: ${errMsgs.join(', ')}`);
+      }
+    }
+
+    function applyBrand() {
+      const b = state.brand || defaultState.brand;
+      const tEl = document.getElementById('brandTitle');
+      if (tEl) {
+        tEl.textContent = b.title || 'THIEP Data Portal';
+        tEl.style.fontSize = b.titleSize || '20px';
+        tEl.style.color = b.titleColor || '#0f172a';
+      }
+      document.getElementById('brandSubtitle').textContent = b.subtitle || '';
+      document.getElementById('loginTitle').textContent = b.title || 'THIEP Data Portal';
+      document.getElementById('loginSubtitle').textContent = b.subtitle || '';
+      document.getElementById('brandLogoText').textContent = b.logoText || 'THIEP';
+      document.getElementById('loginLogoText').textContent = b.logoText || 'THIEP';
+
+      ['brandLogoBox', 'loginLogoBox'].forEach(id => {
+        const box = document.getElementById(id);
+        if (box) {
+          box.style.backgroundColor = b.logoBg || '#1e3a8a';
+          box.style.color = b.logoColor || '#ffffff';
+        }
+      });
+
+      const img = document.getElementById('brandLogoImg');
+      const txt = document.getElementById('brandLogoText');
+      const lImg = document.getElementById('loginLogoImg');
+      const lTxt = document.getElementById('loginLogoText');
+      if (b.logoImg) {
+        img.src = b.logoImg; img.classList.remove('hidden'); txt.classList.add('hidden');
+        lImg.src = b.logoImg; lImg.classList.remove('hidden'); lTxt.classList.add('hidden');
+      } else {
+        img.classList.add('hidden'); txt.classList.remove('hidden');
+        lImg.classList.add('hidden'); lTxt.classList.remove('hidden');
+      }
+
+      const header = document.getElementById('portalHeader');
+      header.classList.remove('brand-sm', 'brand-md', 'brand-lg');
+      header.classList.add('brand-' + (b.size || 'md'));
+    }
+
+    function openBrandModal() {
+      const b = state.brand || defaultState.brand;
+      document.getElementById('editBrandTitle').value = b.title || '';
+      document.getElementById('editBrandSubtitle').value = b.subtitle || '';
+      document.getElementById('editBrandLogoText').value = b.logoText || 'THIEP';
+      document.getElementById('editBrandLogoBg').value = b.logoBg || '#1e3a8a';
+      document.getElementById('editBrandLogoColor').value = b.logoColor || '#ffffff';
+      document.getElementById('editBrandSize').value = b.size || 'md';
+      document.getElementById('editBrandTitleSize').value = b.titleSize || '20px';
+      document.getElementById('editBrandTitleColor').value = b.titleColor || '#0f172a';
+      pendingLogoData = b.logoImg || '';
+      const m = document.getElementById('brandModal');
+      m.classList.remove('hidden'); m.style.display = 'flex';
+    }
+
+    function closeBrandModal() {
+      const m = document.getElementById('brandModal');
+      m.classList.add('hidden'); m.style.display = 'none';
+    }
+
+    function handleBrandLogoUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => { pendingLogoData = ev.target.result; };
+      reader.readAsDataURL(file);
+    }
+
+    function removeBrandLogo() {
+      pendingLogoData = '';
+      showToast('Logo removed — click Save Changes.');
+    }
+
+    function saveBrandSettings() {
+      state.brand = {
+        title: document.getElementById('editBrandTitle').value.trim() || 'THIEP Data Portal',
+        subtitle: document.getElementById('editBrandSubtitle').value.trim(),
+        logoText: document.getElementById('editBrandLogoText').value.trim() || 'THIEP',
+        logoImg: pendingLogoData,
+        logoBg: document.getElementById('editBrandLogoBg').value || '#1e3a8a',
+        logoColor: document.getElementById('editBrandLogoColor').value || '#ffffff',
+        size: document.getElementById('editBrandSize').value || 'md',
+        titleSize: document.getElementById('editBrandTitleSize').value || '20px',
+        titleColor: document.getElementById('editBrandTitleColor').value || '#0f172a'
+      };
+      saveState();
+      applyBrand();
+      closeBrandModal();
+      showToast('Brand settings saved!');
+    }
+
+    function openSyncModal() {
+      const u = state.syncUrls || {};
+      document.getElementById('syncUrlFingerprint').value = u.fingerprint || defaultState.syncUrls.fingerprint;
+      document.getElementById('syncUrlCwqap').value = u.cwqap || defaultState.syncUrls.cwqap;
+      document.getElementById('syncUrlCards').value = u.cards || defaultState.syncUrls.cards;
+      const m = document.getElementById('syncModal');
+      m.classList.remove('hidden'); m.style.display = 'flex';
+    }
+
+    function closeSyncModal() {
+      const m = document.getElementById('syncModal');
+      m.classList.add('hidden'); m.style.display = 'none';
+    }
+
+    function saveAndSyncUrls() {
+      state.syncUrls = {
+        fingerprint: (document.getElementById('syncUrlFingerprint').value || '').trim() || defaultState.syncUrls.fingerprint,
+        cwqap: (document.getElementById('syncUrlCwqap').value || '').trim() || defaultState.syncUrls.cwqap,
+        cards: (document.getElementById('syncUrlCards').value || '').trim() || defaultState.syncUrls.cards
+      };
+      saveState();
+      closeSyncModal();
+      syncAllSheets(false);
     }
 
     function openUserModal() {
@@ -739,47 +1081,52 @@
       m.classList.remove('hidden'); m.style.display = 'flex';
       renderUserSheetColPerms();
     }
+
     function closeUserModal() {
       const m = document.getElementById('userModal');
       m.classList.add('hidden'); m.style.display = 'none';
     }
+
     function renderUserSheetColPerms() {
       const box = document.getElementById('userSheetColPermsBox');
       if (!box) return;
-      const checkedSheets = Array.from(document.querySelectorAll('.user-perm-tab:checked'))
-        .map(cb => cb.value)
-        .filter(v => SCHEMA[v]);
-      if (!checkedSheets.length) {
+      const checkedSheets = Array.from(document.querySelectorAll('.user-perm-tab:checked')).map(cb => cb.value).filter(v => SHEET_COL_DEFS[v]);
+      if (checkedSheets.length === 0) {
         box.innerHTML = '<div class="text-[11px] font-bold text-slate-500">Select any sheet above to set column edit permissions.</div>';
         return;
       }
-      box.innerHTML = '<div class="text-[11px] font-extrabold text-blue-900">Sheet Column Edit Permissions</div>' +
-        checkedSheets.map(sheet =>
-          '<div class="bg-white border border-slate-200 rounded-lg p-2 space-y-1">' +
-            '<div class="flex items-center justify-between">' +
-              '<span class="text-[11px] font-extrabold uppercase text-slate-800">' + escapeHtml(sheet) + '</span>' +
-              '<label class="flex items-center gap-1 text-[10px] font-bold text-emerald-700 cursor-pointer">' +
-                '<input type="checkbox" class="sheet-full-edit" data-sheet="' + sheet + '" checked onchange="toggleSheetColCheckboxes(\'' + sheet + '\', this.checked)" /> Full Edit (All Columns)' +
-              '</label>' +
-            '</div>' +
-            '<div class="flex flex-wrap gap-1.5 pt-1">' +
-              SCHEMA[sheet].cols.map(c =>
-                '<label class="flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-semibold text-slate-700">' +
-                  '<input type="checkbox" class="sheet-col-perm" data-sheet="' + sheet + '" value="' + escapeHtml(c.key) + '" checked /> ' + escapeHtml(c.label) +
-                '</label>'
-              ).join('') +
-            '</div>' +
-          '</div>'
-        ).join('');
+      box.innerHTML = `<div class="text-[11px] font-extrabold text-blue-900">Sheet Column Edit Permissions</div>` +
+        checkedSheets.map(sheet => `
+          <div class="bg-white border border-slate-200 rounded-lg p-2 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold uppercase text-slate-800">${sheet}</span>
+              <label class="flex items-center gap-1 text-[10px] font-bold text-emerald-700 cursor-pointer">
+                <input type="checkbox" class="sheet-full-edit" data-sheet="${sheet}" checked onchange="toggleSheetColCheckboxes('${sheet}', this.checked)" /> Full Edit (All Columns)
+              </label>
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              ${SHEET_COL_DEFS[sheet].map(col => `
+                <label class="flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-semibold text-slate-700">
+                  <input type="checkbox" class="sheet-col-perm" data-sheet="${sheet}" value="${col}" checked /> ${col}
+                </label>`).join('')}
+            </div>
+          </div>`).join('');
     }
+
     function toggleSheetColCheckboxes(sheet, checked) {
-      document.querySelectorAll('.sheet-col-perm[data-sheet="' + sheet + '"]').forEach(cb => { cb.checked = checked; });
+      document.querySelectorAll(`.sheet-col-perm[data-sheet="${sheet}"]`).forEach(cb => { cb.checked = checked; });
     }
+
     function saveUserForm(e) {
       e.preventDefault();
-      const p1 = document.getElementById('newUserPass').value.trim();
-      const p2 = document.getElementById('newUserPassConfirm').value.trim();
-      if (p1 !== p2) return showToast('Passwords do not match!');
+      const name = document.getElementById('newUserName').value.trim();
+      const email = document.getElementById('newUserEmail').value.trim();
+      const mobile = document.getElementById('newUserMobile').value.trim();
+      const username = document.getElementById('newUserLogin').value.trim();
+      const password = document.getElementById('newUserPass').value.trim();
+      const passwordConfirm = document.getElementById('newUserPassConfirm').value.trim();
+      if (password !== passwordConfirm) { showToast('Passwords do not match!'); return; }
+      const role = document.getElementById('newUserRole').value;
       const allowedTabs = Array.from(document.querySelectorAll('.user-perm-tab:checked')).map(cb => cb.value);
       const perms = {
         canAdd: document.getElementById('permCanAdd').checked,
@@ -787,80 +1134,18 @@
         canDelete: document.getElementById('permCanDelete').checked
       };
       const sheetPermissions = {};
-      allowedTabs.filter(t => SCHEMA[t]).forEach(sheet => {
-        const fullCb = document.querySelector('.sheet-full-edit[data-sheet="' + sheet + '"]');
-        const cols = Array.from(document.querySelectorAll('.sheet-col-perm[data-sheet="' + sheet + '"]:checked')).map(cb => cb.value);
+      allowedTabs.filter(t => SHEET_COL_DEFS[t]).forEach(sheet => {
+        const fullCb = document.querySelector(`.sheet-full-edit[data-sheet="${sheet}"]`);
+        const cols = Array.from(document.querySelectorAll(`.sheet-col-perm[data-sheet="${sheet}"]:checked`)).map(cb => cb.value);
         sheetPermissions[sheet] = { fullEdit: fullCb ? fullCb.checked : true, columns: cols };
       });
-      state.users.push({
-        name: document.getElementById('newUserName').value.trim(),
-        email: document.getElementById('newUserEmail').value.trim(),
-        mobile: document.getElementById('newUserMobile').value.trim(),
-        username: document.getElementById('newUserLogin').value.trim(),
-        password: p1,
-        role: document.getElementById('newUserRole').value,
-        allowedTabs,
-        perms,
-        sheetPermissions
-      });
-      saveState(); closeUserModal(); e.target.reset(); renderUsers();
-      showToast('User added with sheet & column permissions!');
-    }
-    function closeUserModal() {
-      const m = document.getElementById('userModal');
-      m.classList.add('hidden'); m.style.display = 'none';
-    }
-    function deleteUser(idx) {
-      if (!state.users[idx] || state.users[idx].role === 'Owner') return showToast('Owner cannot be deleted!');
-      state.users.splice(idx, 1); saveState(); renderUsers(); showToast('User deleted.');
-    }
-
-    function renderCompanies() {
-      const dd = state.sheetDropdowns || { companies: [], nationalities: [], positions: [] };
-      const custom = state.customDropdowns || { companies: [], nationalities: [], positions: [] };
-
-      ['companies', 'nationalities', 'positions'].forEach(key => {
-        // Show ONLY exact Google Sheet dropdown list (+ items added via web)
-        const list = Array.from(new Set([...(dd[key] || []), ...(custom[key] || [])])).filter(Boolean);
-        const sel = document.getElementById('dropdown-' + key);
-        const cnt = document.getElementById('count-' + key);
-        if (cnt) cnt.textContent = list.length;
-        if (sel) {
-          sel.innerHTML = list.length
-            ? list.map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(v) + '</option>').join('')
-            : '<option value="">-- Sync CWQAP/WPR Web App URL to load DropDown Lists --</option>';
-        }
-      });
-    }
-
-    async function addCustomDropdownItem(key, inputId) {
-      const inp = document.getElementById(inputId);
-      if (!inp) return;
-      const val = inp.value.trim();
-      if (!val) return showToast('Please enter a name first.');
-      if (!state.customDropdowns) state.customDropdowns = { companies: [], nationalities: [], positions: [] };
-      if (!Array.isArray(state.customDropdowns[key])) state.customDropdowns[key] = [];
-      if (!state.customDropdowns[key].includes(val)) {
-        state.customDropdowns[key].push(val);
-        saveState();
-      }
-      inp.value = '';
-      renderCompanies();
-
-      // Write new dropdown item to Google Sheet "DropDown Lists" if Web App URL is configured
-      const cwqapUrl = (state.syncUrls && state.syncUrls.cwqap) || '';
-      if (cwqapUrl.includes('script.google.com')) {
-        try {
-          await fetch(cwqapUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'addDropdown', key, value: val })
-          });
-          showToast('Added "' + val + '" to Web & Google Sheet!');
-          return;
-        } catch (e) {}
-      }
-      showToast('Added "' + val + '" locally (connect Web App URL to save to Sheet).');
+      if (!state.users) state.users = [];
+      state.users.push({ name, email, mobile, username, password, role, allowedTabs, perms, sheetPermissions });
+      saveState();
+      closeUserModal();
+      e.target.reset();
+      renderUsers();
+      showToast(`User "${name}" added!`);
     }
 
     function scrollTable(dx) {
@@ -877,404 +1162,194 @@
       const rows = Array.isArray(state[currentTab]) ? state[currentTab] : [];
       const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
       const filtered = q ? rows.filter(r => Object.values(r).some(v => String(v || '').toLowerCase().includes(q))) : rows;
-      if (countEl) countEl.textContent = '(' + filtered.length + ' rows)';
-      head.innerHTML = '<tr>' + cols.map(c => '<th class="px-2 py-2 border border-slate-300 font-bold whitespace-nowrap ' + (c.cls || '') + '">' + escapeHtml(c.label) + '</th>').join('') +
+      if (countEl) countEl.textContent = `(${filtered.length} rows)`;
+
+      head.innerHTML = '<tr>' +
+        cols.map(c => `<th class="px-2 py-2 border border-slate-300 font-bold whitespace-nowrap ${c.cls || ''}">${escapeHtml(c.label)}</th>`).join('') +
         '<th class="px-2 py-2 border border-slate-300 font-bold whitespace-nowrap text-center">Upload</th>' +
-        '<th class="px-2 py-2 border border-slate-300 font-bold whitespace-nowrap text-center">View / Edit / Delete</th></tr>';
+        '<th class="px-2 py-2 border border-slate-300 font-bold whitespace-nowrap text-center">View / Edit / Delete</th>' +
+        '</tr>';
+
       if (filtered.length === 0) {
-        body.innerHTML = '<tr><td colspan="' + (cols.length + 2) + '" class="px-4 py-6 text-center text-slate-500 font-bold">No records yet. Click "+ Add" or "Sync Google Sheets" to load data.</td></tr>';
+        body.innerHTML = `<tr><td colspan="${cols.length + 2}" class="px-4 py-6 text-center text-slate-500 font-bold">No records yet. Click "+ Add" or "Sync Google Sheets" to load data.</td></tr>`;
         return;
       }
+
       body.innerHTML = filtered.map(r => {
         const realIdx = rows.indexOf(r);
-        const fc = Array.isArray(r.files) ? r.files.length : 0;
+        const fileCount = Array.isArray(r.files) ? r.files.length : 0;
         return '<tr class="hover:bg-slate-50">' +
           cols.map(c => {
-            const val = String(r[c.key] || '');
-            const isArabic = /[\u0600-\u06FF]/.test(val);
-            const alignCls = isArabic ? 'text-right' : 'text-left';
-            const dirAttr = isArabic ? ' dir="rtl"' : '';
-            return '<td' + dirAttr + ' class="px-2 py-1 border border-slate-200 whitespace-nowrap ' + (c.cls || '') + ' ' + alignCls + '">' + escapeHtml(val) + '</td>';
+            const val = r[c.key] || '';
+            const isAr = c.key === 'arabicName' || isArabicText(val);
+            const dirAttr = isAr ? ' dir="rtl"' : '';
+            const alignCls = isAr ? 'text-right' : (c.cls || 'text-left');
+            return `<td class="px-2 py-1 border border-slate-200 whitespace-nowrap ${alignCls}"${dirAttr}>${escapeHtml(val)}</td>`;
           }).join('') +
-          '<td class="px-2 py-1 border border-slate-200 whitespace-nowrap text-center"><button onclick="uploadRowFile(' + realIdx + ')" class="px-2 py-0.5 rounded bg-sky-600 text-white text-[10px] font-bold">Upload' + (fc ? ' (' + fc + ')' : '') + '</button></td>' +
-          '<td class="px-2 py-1 border border-slate-200 whitespace-nowrap text-center space-x-1">' +
-            '<button onclick="openRecordModal(' + realIdx + ',\'view\')" class="px-2 py-0.5 rounded bg-slate-700 text-white text-[10px] font-bold">View</button>' +
-            '<button onclick="openRecordModal(' + realIdx + ',\'edit\')" class="px-2 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold">Edit</button>' +
-            '<button onclick="deleteRecordRow(' + realIdx + ')" class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">Delete</button>' +
-          '</td></tr>';
+          `<td class="px-2 py-1 border border-slate-200 whitespace-nowrap text-center">
+            <button onclick="uploadRowFile(${realIdx})" class="px-2 py-0.5 rounded bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-bold">Upload${fileCount ? ` (${fileCount})` : ''}</button>
+          </td>` +
+          `<td class="px-2 py-1 border border-slate-200 whitespace-nowrap text-center space-x-1">
+            <button onclick="openRecordModal(${realIdx}, 'view')" class="px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-800 text-white text-[10px] font-bold">View</button>
+            <button onclick="openRecordModal(${realIdx}, 'edit')" class="px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold">Edit</button>
+            <button onclick="deleteRecordRow(${realIdx})" class="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold">Delete</button>
+          </td>` +
+          '</tr>';
       }).join('');
     }
 
     function openAddModal() { openRecordModal(-1, 'add'); }
+
     function openRecordModal(idx, mode) {
-      if (!SCHEMA[currentTab]) return showToast('Select a sheet tab first.');
+      if (!SCHEMA[currentTab]) { showToast('Please select a sheet tab first.'); return; }
       editingRecordIdx = mode === 'edit' ? idx : -1;
       const rows = Array.isArray(state[currentTab]) ? state[currentTab] : [];
       const rec = (idx >= 0 && rows[idx]) ? rows[idx] : {};
       pendingRecordFiles = Array.isArray(rec.files) ? [...rec.files] : [];
+
       const isView = mode === 'view';
-      document.getElementById('recordModalTitle').textContent = (mode === 'add' ? 'Add Record' : mode === 'edit' ? 'Edit Record' : 'View Record') + ' — ' + SCHEMA[currentTab].title;
-      document.getElementById('recordForm').innerHTML = SCHEMA[currentTab].cols.map(c => {
-        const val = String(rec[c.key] || '');
-        const isArabic = /[\u0600-\u06FF]/.test(val);
-        const dirAttr = isArabic ? ' dir="rtl"' : ' dir="ltr"';
-        const alignCls = isArabic ? 'text-right' : 'text-left';
-        return '<div><label class="block text-[11px] font-bold text-slate-600 mb-1">' + escapeHtml(c.label) + '</label>' +
-          '<input name="' + escapeHtml(c.key) + '" type="text" value="' + escapeHtml(val) + '"' + dirAttr + ' ' + (isView ? 'readonly' : '') + ' class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold ' + alignCls + ' ' + (isView ? 'bg-slate-100' : '') + '" /></div>';
-      }).join('') +
-      '<div class="sm:col-span-2 border-t pt-3 mt-1"><label class="block text-[11px] font-bold text-slate-700 mb-1">Upload Files (Photo / PDF)</label>' +
-      (isView ? '' : '<input type="file" multiple accept="image/*,.pdf" onchange="handleModalFileSelect(event)" class="w-full text-xs file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-sky-600 file:text-white file:font-bold" />') +
-      '<div id="modalFilesPreview" class="flex flex-wrap gap-1.5 mt-2">' +
-      (pendingRecordFiles.length ? pendingRecordFiles.map(f => '<span class="px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-800 text-[10px] font-bold">' + escapeHtml(f.name) + '</span>').join('') : '<span class="text-[11px] text-slate-400">No files attached.</span>') +
-      '</div></div>';
-      document.getElementById('btnSaveRecord').style.display = isView ? 'none' : 'inline-block';
-      const m = document.getElementById('recordModal'); m.classList.remove('hidden'); m.style.display = 'flex';
+      const cols = SCHEMA[currentTab].cols || [];
+      const titlePrefix = mode === 'add' ? 'Add Record' : (mode === 'edit' ? 'Edit Record' : 'View Record');
+      document.getElementById('recordModalTitle').textContent = `${titlePrefix} — ${SCHEMA[currentTab].title}`;
+
+      const form = document.getElementById('recordForm');
+      form.innerHTML = cols.map(c => {
+        const val = rec[c.key] || '';
+        const isAr = c.key === 'arabicName' || isArabicText(val);
+        return `
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">${escapeHtml(c.label)}</label>
+            <input name="${escapeHtml(c.key)}" type="text" value="${escapeHtml(val)}" ${isView ? 'readonly' : ''} ${isAr ? 'dir="rtl"' : ''}
+              class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold ${isAr ? 'text-right' : 'text-left'} ${isView ? 'bg-slate-100' : ''}" />
+          </div>`;
+      }).join('') + `
+        <div class="sm:col-span-2 border-t pt-3 mt-1">
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Upload Files (Photo / PDF)</label>
+          ${isView ? '' : `<input type="file" multiple accept="image/*,.pdf" onchange="handleModalFileSelect(event)"
+            class="w-full text-xs file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-sky-600 file:text-white file:font-bold" />`}
+          <div id="modalFilesPreview" class="flex flex-wrap gap-1.5 mt-2">
+            ${pendingRecordFiles.length === 0 ? '<span class="text-[11px] text-slate-400">No files attached.</span>' :
+              pendingRecordFiles.map(f => `<span class="px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-800 text-[10px] font-bold">${escapeHtml(f.name)}</span>`).join('')}
+          </div>
+        </div>`;
+
+      const saveBtn = document.getElementById('btnSaveRecord');
+      if (saveBtn) saveBtn.style.display = isView ? 'none' : 'inline-block';
+      const m = document.getElementById('recordModal');
+      m.classList.remove('hidden'); m.style.display = 'flex';
     }
-    function closeRecordModal() { const m = document.getElementById('recordModal'); m.classList.add('hidden'); m.style.display = 'none'; }
+
     function handleModalFileSelect(e) {
       Array.from(e.target.files || []).forEach(f => pendingRecordFiles.push({ name: f.name, size: f.size, type: f.type }));
-      document.getElementById('modalFilesPreview').innerHTML = pendingRecordFiles.map(f => '<span class="px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-800 text-[10px] font-bold">' + escapeHtml(f.name) + '</span>').join('');
+      const box = document.getElementById('modalFilesPreview');
+      if (box) box.innerHTML = pendingRecordFiles.map(f => `<span class="px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-800 text-[10px] font-bold">${escapeHtml(f.name)}</span>`).join('');
     }
+
+    function uploadRowFile(idx) {
+      const rows = Array.isArray(state[currentTab]) ? state[currentTab] : [];
+      if (!rows[idx]) return;
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.multiple = true; inp.accept = 'image/*,.pdf';
+      inp.onchange = e => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        if (!Array.isArray(rows[idx].files)) rows[idx].files = [];
+        files.forEach(f => rows[idx].files.push({ name: f.name, size: f.size, type: f.type }));
+        saveState(); renderSheetTable();
+        showToast(`${files.length} file(s) attached to row!`);
+      };
+      inp.click();
+    }
+
+    function deleteRecordRow(idx) {
+      const rows = Array.isArray(state[currentTab]) ? state[currentTab] : [];
+      if (!rows[idx]) return;
+      rows.splice(idx, 1);
+      saveState(); updateDashboardKPIs(); renderSheetTable();
+      showToast('Record deleted!');
+    }
+
+    function closeRecordModal() {
+      const m = document.getElementById('recordModal');
+      if (m) { m.classList.add('hidden'); m.style.display = 'none'; }
+    }
+
     function saveRecordForm(e) {
       e.preventDefault();
       if (!SCHEMA[currentTab]) return;
       const fd = new FormData(e.target);
-      const rec = editingRecordIdx >= 0 ? Object.assign({}, state[currentTab][editingRecordIdx]) : { id: Date.now() };
+      const rec = editingRecordIdx >= 0 && state[currentTab][editingRecordIdx]
+        ? Object.assign({}, state[currentTab][editingRecordIdx])
+        : { id: Date.now() };
       fd.forEach((v, k) => { rec[k] = String(v || '').trim(); });
       rec.files = pendingRecordFiles;
       if (!Array.isArray(state[currentTab])) state[currentTab] = [];
-      if (editingRecordIdx >= 0) state[currentTab][editingRecordIdx] = rec;
-      else state[currentTab].unshift(rec);
+      if (editingRecordIdx >= 0) { state[currentTab][editingRecordIdx] = rec; showToast('Record updated!'); }
+      else { state[currentTab].unshift(rec); showToast('Record added!'); }
       saveState(); updateDashboardKPIs(); renderSheetTable(); closeRecordModal();
-      showToast(editingRecordIdx >= 0 ? 'Record updated!' : 'Record added!');
-    }
-    function uploadRowFile(idx) {
-      const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.accept = 'image/*,.pdf';
-      inp.onchange = e => {
-        const files = Array.from(e.target.files || []);
-        if (!files.length) return;
-        if (!Array.isArray(state[currentTab][idx].files)) state[currentTab][idx].files = [];
-        files.forEach(f => state[currentTab][idx].files.push({ name: f.name }));
-        saveState(); renderSheetTable(); showToast(files.length + ' file(s) attached!');
-      };
-      inp.click();
-    }
-    function deleteRecordRow(idx) {
-      state[currentTab].splice(idx, 1); saveState(); updateDashboardKPIs(); renderSheetTable(); showToast('Record deleted!');
-    }
-
-    function applyBrand() {
-      const b = state.brand || defaultState.brand;
-      const bt = document.getElementById('brandTitle');
-      const lt = document.getElementById('loginTitle');
-      if (bt) {
-        bt.textContent = b.title || 'THIEP Data Portal';
-        bt.style.fontSize = b.titleSize || '18px';
-        bt.style.color = b.titleColor || '#0f172a';
-      }
-      if (lt) {
-        lt.textContent = b.title || 'THIEP Data Portal';
-        lt.style.color = b.titleColor || '#1e3a8a';
-      }
-      document.getElementById('brandSubtitle').textContent = b.subtitle || '';
-      document.getElementById('loginSubtitle').textContent = b.subtitle || '';
-      document.getElementById('brandLogoText').textContent = b.logoText || 'THIEP';
-      document.getElementById('loginLogoText').textContent = b.logoText || 'THIEP';
-
-      const bgColor = b.logoBg || '#1e3a8a';
-      const fgColor = b.logoFg || '#ffffff';
-      ['brandLogoBox', 'loginLogoBox'].forEach(id => {
-        const box = document.getElementById(id);
-        if (box) {
-          box.style.backgroundColor = bgColor;
-          box.style.color = fgColor;
-        }
-      });
-
-      const hasImg = Boolean(b.logoImg);
-      ['brandLogoImg', 'loginLogoImg'].forEach(id => { const el = document.getElementById(id); if (el) { el.src = b.logoImg || ''; el.classList.toggle('hidden', !hasImg); } });
-      ['brandLogoText', 'loginLogoText'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', hasImg); });
-      const header = document.getElementById('portalHeader');
-      header.classList.remove('brand-sm', 'brand-md', 'brand-lg');
-      header.classList.add('brand-' + (b.size || 'md'));
-      const box = document.getElementById('brandLogoBox');
-      if (box) {
-        if (b.size === 'sm') { box.style.width = '32px'; box.style.height = '32px'; box.style.fontSize = '11px'; }
-        else if (b.size === 'lg') { box.style.width = '58px'; box.style.height = '58px'; box.style.fontSize = '16px'; }
-        else { box.style.width = '42px'; box.style.height = '42px'; box.style.fontSize = '13px'; }
-      }
-    }
-    function openBrandModal() {
-      const b = state.brand || defaultState.brand;
-      document.getElementById('editBrandTitle').value = b.title || '';
-      document.getElementById('editBrandSubtitle').value = b.subtitle || '';
-      document.getElementById('editBrandLogoText').value = b.logoText || 'THIEP';
-      document.getElementById('editBrandLogoBg').value = b.logoBg || '#1e3a8a';
-      document.getElementById('editBrandLogoFg').value = b.logoFg || '#ffffff';
-      document.getElementById('editBrandSize').value = b.size || 'md';
-      document.getElementById('editBrandTitleSize').value = b.titleSize || '18px';
-      document.getElementById('editBrandTitleColor').value = b.titleColor || '#0f172a';
-      pendingLogoData = b.logoImg || '';
-      const m = document.getElementById('brandModal'); m.classList.remove('hidden'); m.style.display = 'flex';
-    }
-    function closeBrandModal() { const m = document.getElementById('brandModal'); m.classList.add('hidden'); m.style.display = 'none'; }
-    function handleBrandLogoUpload(e) {
-      const f = e.target.files && e.target.files[0]; if (!f) return;
-      const r = new FileReader(); r.onload = ev => { pendingLogoData = ev.target.result; }; r.readAsDataURL(f);
-    }
-    function removeBrandLogo() { pendingLogoData = ''; showToast('Logo removed — click Save Changes.'); }
-    function saveBrandSettings() {
-      state.brand = {
-        title: document.getElementById('editBrandTitle').value.trim() || 'THIEP Data Portal',
-        subtitle: document.getElementById('editBrandSubtitle').value.trim(),
-        logoText: document.getElementById('editBrandLogoText').value.trim() || 'THIEP',
-        logoBg: document.getElementById('editBrandLogoBg').value || '#1e3a8a',
-        logoFg: document.getElementById('editBrandLogoFg').value || '#ffffff',
-        logoImg: pendingLogoData,
-        size: document.getElementById('editBrandSize').value || 'md',
-        titleSize: document.getElementById('editBrandTitleSize').value || '18px',
-        titleColor: document.getElementById('editBrandTitleColor').value || '#0f172a'
-      };
-      saveState(); applyBrand(); closeBrandModal(); showToast('Brand saved!');
-    }
-
-    function extractGoogleSheetId(url) {
-      const m = String(url || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-      return m ? m[1] : null;
-    }
-    function parseCsvRows(csvText) {
-      const rows = []; let row = []; let cur = ''; let inQ = false;
-      for (let i = 0; i < csvText.length; i++) {
-        const ch = csvText[i], nx = csvText[i + 1];
-        if (inQ) { if (ch === '"' && nx === '"') { cur += '"'; i++; } else if (ch === '"') inQ = false; else cur += ch; }
-        else { if (ch === '"') inQ = true; else if (ch === ',') { row.push(cur.trim()); cur = ''; } else if (ch === '\n') { row.push(cur.trim()); rows.push(row); row = []; cur = ''; } else if (ch !== '\r') cur += ch; }
-      }
-      if (cur.length || row.length) { row.push(cur.trim()); rows.push(row); }
-      return rows;
-    }
-    async function fetchDirectSheetCsv(sheetId, sheetName) {
-      // Method 1: Try standard fetch (works on live GitHub Pages)
-      const gviz = 'https://docs.google.com/spreadsheets/d/' + sheetId + '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(sheetName);
-      try {
-        const r = await fetch(gviz);
-        if (r.ok) return parseCsvRows(await r.text());
-      } catch (e) {}
-
-      // Method 2: JSONP via Google Visualization API (bypasses CORS in Preview & local files)
-      return new Promise((resolve, reject) => {
-        const cbName = '_gvizCb_' + Math.random().toString(36).slice(2, 9);
-        const script = document.createElement('script');
-        const timer = setTimeout(() => {
-          cleanup();
-          reject(new Error('Timeout'));
-        }, 10000);
-
-        function cleanup() {
-          clearTimeout(timer);
-          try { delete window[cbName]; } catch (e) {}
-          if (script.parentNode) script.parentNode.removeChild(script);
-        }
-
-        window[cbName] = function(json) {
-          cleanup();
-          try {
-            if (!json || !json.table || !Array.isArray(json.table.rows)) {
-              return reject(new Error('Invalid JSONP table'));
-            }
-            const rows = json.table.rows.map(row =>
-              (row.c || []).map(cell => (cell && cell.f != null) ? String(cell.f) : (cell && cell.v != null ? String(cell.v) : ''))
-            );
-            resolve(rows);
-          } catch (err) {
-            reject(err);
-          }
-        };
-
-        script.onerror = function() {
-          cleanup();
-          reject(new Error('Script load error'));
-        };
-
-        script.src = 'https://docs.google.com/spreadsheets/d/' + sheetId + '/gviz/tq?tqx=out:json;responseHandler:' + cbName + '&sheet=' + encodeURIComponent(sheetName);
-        document.body.appendChild(script);
-      });
-    }
-    function openSyncModal() {
-      const u = state.syncUrls || defaultState.syncUrls;
-      document.getElementById('syncUrlFingerprint').value = u.fingerprint || '';
-      document.getElementById('syncUrlCwqap').value = u.cwqap || '';
-      document.getElementById('syncUrlCards').value = u.cards || '';
-      const m = document.getElementById('syncModal'); m.classList.remove('hidden'); m.style.display = 'flex';
-    }
-    function closeSyncModal() { const m = document.getElementById('syncModal'); m.classList.add('hidden'); m.style.display = 'none'; }
-    function saveAndSyncUrls() {
-      state.syncUrls = {
-        fingerprint: document.getElementById('syncUrlFingerprint').value.trim() || defaultState.syncUrls.fingerprint,
-        cwqap: document.getElementById('syncUrlCwqap').value.trim() || defaultState.syncUrls.cwqap,
-        cards: document.getElementById('syncUrlCards').value.trim() || defaultState.syncUrls.cards
-      };
-      saveState(); closeSyncModal(); syncAllSheets(false);
-    }
-    async function syncAllSheets(silent) {
-      const badge = document.getElementById('syncStatusBadge');
-      if (badge) { badge.textContent = 'Syncing...'; badge.className = 'px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold whitespace-nowrap'; }
-      const urls = state.syncUrls || defaultState.syncUrls;
-      let ok = 0; const errs = [];
-
-      // Helper: try Web App JSON URL first, then Direct Sheet CSV/JSONP
-      async function syncWebApp(url, handler) {
-        if (!url || !url.includes('script.google.com')) return false;
-        const r = await fetch(url);
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        const data = await r.json();
-        if (!data || data.ok === false) throw new Error(data && data.error ? data.error : 'WebApp error');
-        handler(data);
-        return true;
-      }
-
-      // 1. Fingerprint
-      try {
-        if (await syncWebApp(urls.fingerprint, d => { if (Array.isArray(d.records)) state.fingerprint = d.records; })) {
-          ok++;
-        } else {
-          const sid = extractGoogleSheetId(urls.fingerprint);
-          if (sid) {
-            const rows = await fetchDirectSheetCsv(sid, 'Data Sheet 2023-2026');
-            // Skip only non-data header rows (keep S/N 1 onwards)
-            const dataRows = rows.filter(r => /^\d+$/.test(String(r[0] || '').trim()));
-            state.fingerprint = (dataRows.length ? dataRows : rows.slice(1)).filter(r => r.some(Boolean)).map((r, i) => {
-              const obj = { id: Date.now() + i };
-              SCHEMA.fingerprint.cols.forEach((c, ci) => { obj[c.key] = r[ci] || ''; });
-              return obj;
-            });
-            ok++;
-          }
-        }
-      } catch (e) { errs.push('fingerprint'); }
-
-      // 2. CWQAP & WPR
-      try {
-        if (await syncWebApp(urls.cwqap, d => {
-          if (Array.isArray(d.cwqap)) state.cwqap = d.cwqap;
-          if (Array.isArray(d.wpr)) state.wpr = d.wpr;
-          if (d.dropdowns && typeof d.dropdowns === 'object') state.sheetDropdowns = d.dropdowns;
-        })) {
-          ok += 2;
-        } else {
-          const sid = extractGoogleSheetId(urls.cwqap);
-          if (sid) {
-            try {
-              const rows = await fetchDirectSheetCsv(sid, 'DropDown Lists');
-              const dd = { companies: [], nationalities: [], positions: [] };
-              rows.slice(1).forEach(r => {
-                const comp = String(r[1] || '').trim();   // Col B
-                const nat = String(r[7] || '').trim();    // Col H
-                const pos = String(r[28] || '').trim();   // Col AC
-                if (comp && !dd.companies.includes(comp)) dd.companies.push(comp);
-                if (nat && !dd.nationalities.includes(nat)) dd.nationalities.push(nat);
-                if (pos && !dd.positions.includes(pos)) dd.positions.push(pos);
-              });
-              state.sheetDropdowns = dd;
-            } catch (e) {}
-            try {
-              const rows = await fetchDirectSheetCsv(sid, 'CWQAP');
-              state.cwqap = rows.slice(2).filter(r => r.some(Boolean)).map((r, i) => {
-                const obj = { id: Date.now() + i };
-                SCHEMA.cwqap.cols.forEach((c, ci) => { obj[c.key] = r[ci] || ''; });
-                return obj;
-              });
-              ok++;
-            } catch (e) { errs.push('cwqap'); }
-            try {
-              const rows = await fetchDirectSheetCsv(sid, 'WPR');
-              state.wpr = rows.slice(3).filter(r => r.some(Boolean)).map((r, i) => {
-                const obj = { id: Date.now() + i };
-                SCHEMA.wpr.cols.forEach((c, ci) => { obj[c.key] = r[ci] || ''; });
-                return obj;
-              });
-              ok++;
-            } catch (e) { errs.push('wpr'); }
-          }
-        }
-      } catch (e) { errs.push('cwqap', 'wpr'); }
-
-      // 3. Cards & Safety
-      try {
-        if (await syncWebApp(urls.cards, d => {
-          if (Array.isArray(d.cards)) state.cards = d.cards;
-          if (Array.isArray(d.safety)) state.safety = d.safety;
-        })) {
-          ok += 2;
-        } else {
-          const sid = extractGoogleSheetId(urls.cards);
-          if (sid) {
-            try {
-              const rows = await fetchDirectSheetCsv(sid, 'Cards');
-              state.cards = rows.slice(2).filter(r => r.some(Boolean)).map((r, i) => {
-                const obj = { id: Date.now() + i };
-                SCHEMA.cards.cols.forEach((c, ci) => { obj[c.key] = r[ci] || ''; });
-                return obj;
-              });
-              ok++;
-            } catch (e) { errs.push('cards'); }
-            try {
-              const rows = await fetchDirectSheetCsv(sid, 'Safety');
-              state.safety = rows.slice(1).filter(r => r.some(Boolean)).map((r, i) => {
-                const obj = { id: Date.now() + i };
-                SCHEMA.safety.cols.forEach((c, ci) => { obj[c.key] = r[ci] || ''; });
-                return obj;
-              });
-              ok++;
-            } catch (e) { errs.push('safety'); }
-          }
-        }
-      } catch (e) { errs.push('cards', 'safety'); }
-
-      saveState(); updateDashboardKPIs(); if (SCHEMA[currentTab]) renderSheetTable();
-      if (currentTab === 'companies') renderCompanies();
-      if (badge) {
-        const tm = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        if (!errs.length && ok > 0) { badge.textContent = 'Live Synced • ' + tm; badge.className = 'px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold whitespace-nowrap'; }
-        else if (errs.length) { badge.textContent = 'Sync Error: ' + errs.join(', '); badge.className = 'px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 border border-rose-200 text-[11px] font-bold whitespace-nowrap'; }
-      }
-      if (!silent) showToast(!errs.length ? 'Synced ' + ok + ' sheets!' : 'Sync error in: ' + errs.join(', '));
     }
 
     function exportCurrentCSV() {
-      if (!SCHEMA[currentTab]) return showToast('Select a sheet tab first.');
-      const rows = state[currentTab] || []; if (!rows.length) return showToast('No data to export.');
-      const keys = SCHEMA[currentTab].cols.map(c => c.key);
-      const csv = [keys.join(','), ...rows.map(r => keys.map(k => '"' + String(r[k] ?? '').replace(/"/g, '""') + '"').join(','))].join('\n');
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'THIEP_' + currentTab + '.csv'; a.click();
+      if (!SCHEMA[currentTab]) { showToast('Please select a sheet tab first.'); return; }
+      const rows = state[currentTab] || [];
+      if (!rows.length) { showToast('No data to export.'); return; }
+      const keys = Object.keys(rows[0]).filter(k => k !== 'id');
+      const csv = [keys.join(','), ...rows.map(r => keys.map(k => `"${String(r[k] ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `THIEP_${currentTab}.csv`;
+      a.click();
+      showToast(`Exported THIEP_${currentTab}.csv`);
     }
+
     function downloadExampleCSV() {
-      if (!SCHEMA[currentTab]) return showToast('Select a sheet tab first.');
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([SCHEMA[currentTab].cols.map(c => c.label).join(',') + '\n'], { type: 'text/csv' })); a.download = 'THIEP_' + currentTab + '_example.csv'; a.click();
+      if (!SCHEMA[currentTab]) { showToast('Please select a sheet tab first.'); return; }
+      const headers = SCHEMA[currentTab].cols.map(c => c.key);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([headers.join(',') + '\n'], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `THIEP_${currentTab}_example.csv`;
+      a.click();
+      showToast('Example CSV downloaded.');
     }
+
     function triggerCsvImport() {
-      if (!SCHEMA[currentTab]) return showToast('Select a sheet tab first.');
-      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.csv';
+      if (!SCHEMA[currentTab]) { showToast('Please select a sheet tab first.'); return; }
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = '.csv,text/csv';
       inp.onchange = e => {
-        const f = e.target.files[0]; if (!f) return;
-        const r = new FileReader(); r.onload = ev => {
-          const rows = parseCsvRows(String(ev.target.result || ''));
-          if (rows.length < 2) return showToast('CSV is empty.');
-          const imp = rows.slice(1).filter(x => x.some(Boolean)).map((x, i) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const lines = String(ev.target.result || '').split(/\r?\n/).filter(Boolean);
+          if (lines.length < 2) { showToast('CSV is empty.'); return; }
+          const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g, '').trim());
+          const imported = lines.slice(1).map((line, i) => {
+            const vals = line.split(',').map(v => v.replace(/^"|"$/g, '').trim());
             const obj = { id: Date.now() + i };
-            SCHEMA[currentTab].cols.forEach((c, ci) => { obj[c.key] = x[ci] || ''; });
+            headers.forEach((h, idx) => { obj[h] = vals[idx] || ''; });
             return obj;
           });
-          state[currentTab] = imp.concat(state[currentTab] || []);
-          saveState(); updateDashboardKPIs(); renderSheetTable(); showToast('Imported ' + imp.length + ' rows!');
-        }; r.readAsText(f);
-      }; inp.click();
-    }
-    function triggerBulkUpload() {
-      const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.accept = 'image/*,.pdf';
-      inp.onchange = e => { if (e.target.files.length) showToast('Selected ' + e.target.files.length + ' file(s).'); };
+          state[currentTab] = imported.concat(state[currentTab] || []);
+          saveState(); updateDashboardKPIs(); renderSheetTable();
+          showToast(`Imported ${imported.length} rows!`);
+        };
+        reader.readAsText(file);
+      };
       inp.click();
     }
 
+    function triggerBulkUpload() {
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.multiple = true; inp.accept = 'image/*,.pdf';
+      inp.onchange = e => {
+        const count = e.target.files ? e.target.files.length : 0;
+        if (count > 0) showToast(`Selected ${count} file(s) ready for upload.`);
+      };
+      inp.click();
+    }
+
+    // Init
     applyBrand();
     updateDashboardKPIs();
     setInterval(() => { if (currentUser) syncAllSheets(true); }, 60000);
