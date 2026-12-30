@@ -27,28 +27,23 @@
 
   <!-- LOGIN SCREEN -->
   <div id="loginScreen" class="fixed inset-0 z-50 bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2 min-h-[480px]">
-      <!-- Left: Institute Photo -->
-      <div class="relative bg-white flex flex-col justify-between min-h-[240px] md:min-h-full overflow-hidden">
-        <img id="loginBannerImg" src="Thiep112 (1).png" alt="Technical Higher Institute For Engineering & Petroleum"
-             class="absolute inset-0 w-full h-full object-contain object-center"
-             onerror="this.style.display='none'; document.getElementById('loginBannerFallback').style.display='flex';" />
-        <div id="loginBannerFallback" style="display:none;"
-             class="absolute inset-0 bg-gradient-to-br from-blue-900 via-blue-800 to-slate-900 items-center justify-center p-6 text-center text-white">
-          <div>
-            <div class="text-xl font-extrabold mb-1">THIEP — Dammam</div>
-            <div class="text-xs text-blue-100">Technical Higher Institute For Engineering &amp; Petroleum</div>
-          </div>
+    <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2">
+      <!-- Left Institute Photo -->
+      <div class="relative bg-white flex items-center justify-center min-h-[240px] md:min-h-[420px] border-b md:border-b-0 md:border-r border-slate-200">
+        <img id="loginBannerImg" src="Thiep112 (1).png" alt="THIEP Institute"
+          class="w-full h-full object-contain object-center"
+          onerror="this.style.display='none'; document.getElementById('loginBannerFallback').style.display='flex';" />
+        <div id="loginBannerFallback" style="display:none;" class="flex-col items-center justify-center p-6 text-center text-slate-600">
+          <div class="text-2xl font-extrabold text-blue-900">THIEP — Dammam</div>
+          <div class="text-xs font-semibold mt-1">Technical Higher Institute For Engineering &amp; Petroleum</div>
         </div>
-        <div class="relative z-10 mt-auto p-3 bg-gradient-to-t from-black/70 to-transparent flex justify-end">
-          <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-white/90 hover:bg-white text-slate-900 text-[11px] font-bold shadow">
-            📷 Change Institute Photo
-            <input type="file" accept="image/*" class="hidden" onchange="handleLoginBannerUpload(event)" />
-          </label>
-        </div>
+        <label class="absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-white/95 hover:bg-white border border-slate-300 shadow text-[11px] font-bold text-slate-800 cursor-pointer">
+          Change Institute Photo
+          <input type="file" accept="image/*" class="hidden" onchange="handleLoginBannerUpload(event)" />
+        </label>
       </div>
 
-      <!-- Right: Sign In Form -->
+      <!-- Right Login Form -->
       <div class="p-6 sm:p-8 flex flex-col justify-center text-center">
         <div id="loginLogoBox" class="w-20 h-20 mx-auto rounded-full bg-blue-900 text-white flex items-center justify-center font-extrabold text-sm shadow-lg overflow-hidden mb-3 p-1">
           <span id="loginLogoText">THIEP</span>
@@ -59,16 +54,16 @@
         <form onsubmit="handleLogin(event)" class="text-left space-y-3">
           <div>
             <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Username</label>
-            <input id="loginUser" type="text" value="Mian" required
+            <input id="loginUser" type="text" value="" placeholder="Enter username" required
               class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-blue-500 outline-none" />
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Password</label>
-            <input id="loginPass" type="password" value="Apple@44333" required
+            <input id="loginPass" type="password" value="" placeholder="Enter password" required
               class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-blue-500 outline-none" />
           </div>
-          <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
-            <input id="loginRemember" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+          <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+            <input id="loginRemember" type="checkbox" class="rounded border-slate-300 text-blue-700 focus:ring-blue-500" />
             Remember me
           </label>
           <p id="loginError" class="text-xs font-bold text-rose-600 hidden">Invalid username or password!</p>
@@ -973,7 +968,7 @@
       };
 
       const targets = [
-        { key: 'fingerprint', url: urls.fingerprint, tab: 'Data Sheet 2023-2026' },
+        { key: 'fingerprint', url: urls.fingerprint, tab: 'Data Sheet 2023-2026', extraTabs: ['Data Sheet 2027', '2027'] },
         { key: 'cwqap', url: urls.cwqap, tab: 'CWQAP' },
         { key: 'wpr', url: urls.cwqap, tab: 'WPR' },
         { key: 'cards', url: urls.cards, tab: 'Cards' },
@@ -985,15 +980,12 @@
         if (!sheetId || !SCHEMA[t.key]) continue;
         try {
           let combinedRows = await fetchSheetViaJsonp(sheetId, t.tab);
-          if (t.key === 'fingerprint') {
-            for (const extraTab of ['Data Sheet 2027', '2027']) {
+          if (Array.isArray(t.extraTabs)) {
+            for (const extra of t.extraTabs) {
               try {
-                const rows2027 = await fetchSheetViaJsonp(sheetId, extraTab);
-                if (Array.isArray(rows2027) && rows2027.length > 0) {
-                  combinedRows = combinedRows.concat(rows2027);
-                  break;
-                }
-              } catch (e27) {}
+                const more = await fetchSheetViaJsonp(sheetId, extra);
+                if (Array.isArray(more) && more.length) combinedRows = combinedRows.concat(more);
+              } catch (ignore) {}
             }
           }
           state[t.key] = mapRows(combinedRows, SCHEMA[t.key].cols);
@@ -1069,16 +1061,16 @@
         lImg.classList.add('hidden'); lTxt.classList.remove('hidden');
       }
 
-      const header = document.getElementById('portalHeader');
-      header.classList.remove('brand-sm', 'brand-md', 'brand-lg');
-      header.classList.add('brand-' + (b.size || 'md'));
-
       if (b.loginBannerImg) {
         const banner = document.getElementById('loginBannerImg');
         const fallback = document.getElementById('loginBannerFallback');
         if (banner) { banner.src = b.loginBannerImg; banner.style.display = 'block'; }
         if (fallback) fallback.style.display = 'none';
       }
+
+      const header = document.getElementById('portalHeader');
+      header.classList.remove('brand-sm', 'brand-md', 'brand-lg');
+      header.classList.add('brand-' + (b.size || 'md'));
     }
 
     function openBrandModal() {
@@ -1281,6 +1273,23 @@
 
     function openAddModal() { openRecordModal(-1, 'add'); }
 
+    function renderModalFilesPreview(isView) {
+      const box = document.getElementById('modalFilesPreview');
+      if (!box) return;
+      if (pendingRecordFiles.length === 0) {
+        box.innerHTML = '<span class="text-[11px] text-slate-400">No files attached.</span>';
+        return;
+      }
+      box.innerHTML = pendingRecordFiles.map((f, fi) =>
+        `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-800 text-[10px] font-bold">${escapeHtml(f.name)}${isView ? '' : `<button type="button" onclick="removePendingRecordFile(${fi})" class="text-rose-600 hover:text-rose-800 font-extrabold leading-none" title="Remove file">&times;</button>`}</span>`
+      ).join('');
+    }
+
+    function removePendingRecordFile(fi) {
+      pendingRecordFiles.splice(fi, 1);
+      renderModalFilesPreview(false);
+    }
+
     function openRecordModal(idx, mode) {
       if (!SCHEMA[currentTab]) { showToast('Please select a sheet tab first.'); return; }
       editingRecordIdx = mode === 'edit' ? idx : -1;
@@ -1308,37 +1317,19 @@
           <label class="block text-[11px] font-bold text-slate-700 mb-1">Upload Files (Photo / PDF)</label>
           ${isView ? '' : `<input type="file" multiple accept="image/*,.pdf" onchange="handleModalFileSelect(event)"
             class="w-full text-xs file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-sky-600 file:text-white file:font-bold" />`}
-          <div id="modalFilesPreview" class="flex flex-wrap gap-1.5 mt-2">
-            ${pendingRecordFiles.length === 0 ? '<span class="text-[11px] text-slate-400">No files attached.</span>' :
-              pendingRecordFiles.map((f, fi) => `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-800 text-[10px] font-bold">${escapeHtml(f.name)} ${isView ? '' : `<button type="button" onclick="removeModalFile(${fi})" title="Delete file" class="text-rose-600 hover:text-rose-800 font-extrabold text-xs leading-none">&times;</button>`}</span>`).join('')}
-          </div>
+          <div id="modalFilesPreview" class="flex flex-wrap gap-1.5 mt-2"></div>
         </div>`;
 
+      renderModalFilesPreview(isView);
       const saveBtn = document.getElementById('btnSaveRecord');
       if (saveBtn) saveBtn.style.display = isView ? 'none' : 'inline-block';
       const m = document.getElementById('recordModal');
       m.classList.remove('hidden'); m.style.display = 'flex';
     }
 
-    function renderModalFilesPreview() {
-      const box = document.getElementById('modalFilesPreview');
-      if (!box) return;
-      if (pendingRecordFiles.length === 0) {
-        box.innerHTML = '<span class="text-[11px] text-slate-400">No files attached.</span>';
-        return;
-      }
-      box.innerHTML = pendingRecordFiles.map((f, fi) => `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-800 text-[10px] font-bold">${escapeHtml(f.name)} <button type="button" onclick="removeModalFile(${fi})" title="Delete file" class="text-rose-600 hover:text-rose-800 font-extrabold text-xs leading-none">&times;</button></span>`).join('');
-    }
-
-    function removeModalFile(fi) {
-      pendingRecordFiles.splice(fi, 1);
-      renderModalFilesPreview();
-      showToast('File removed — click Save Record to confirm.');
-    }
-
     function handleModalFileSelect(e) {
       Array.from(e.target.files || []).forEach(f => pendingRecordFiles.push({ name: f.name, size: f.size, type: f.type }));
-      renderModalFilesPreview();
+      renderModalFilesPreview(false);
     }
 
     function uploadRowFile(idx) {
