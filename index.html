@@ -859,7 +859,7 @@
         body.innerHTML = '<tr><td colspan="' + (cols.length + 2) + '" class="px-4 py-6 text-center text-slate-500 font-bold">No records yet. Click "+ Add" or "Sync Google Sheets" to load data.</td></tr>';
         return;
       }
-      body.innerHTML = filtered.slice(0, 300).map(r => {
+      body.innerHTML = filtered.map(r => {
         const realIdx = rows.indexOf(r);
         const fc = Array.isArray(r.files) ? r.files.length : 0;
         return '<tr class="hover:bg-slate-50">' +
