@@ -570,7 +570,7 @@
 
     const SCHEMA = {
       fingerprint: {
-        title: 'Fingerprint (Data Sheet 2023-2026)',
+        title: 'Fingerprint Data',
         subtitle: 'S/N, Hired Date, Employee ID, English & Arabic Name, National ID, Mobile, Position, Email, Company & Basma.',
         cols: [
           { key: 'sn', label: 'S/N', cls: 'col-sn text-center' },
@@ -1328,12 +1328,6 @@
     function handleModalFileSelect(e) {
       Array.from(e.target.files || []).forEach(f => pendingRecordFiles.push({ name: f.name, size: f.size, type: f.type }));
       renderModalFilesPreview();
-    }
-
-    function handleModalFileSelect(e) {
-      Array.from(e.target.files || []).forEach(f => pendingRecordFiles.push({ name: f.name, size: f.size, type: f.type }));
-      const box = document.getElementById('modalFilesPreview');
-      if (box) box.innerHTML = pendingRecordFiles.map(f => `<span class="px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-800 text-[10px] font-bold">${escapeHtml(f.name)}</span>`).join('');
     }
 
     function uploadRowFile(idx) {
