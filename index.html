@@ -162,7 +162,7 @@
       </div>
       <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
         <h2 class="text-sm font-extrabold text-slate-800 mb-1">Welcome to THIEP Data Portal</h2>
-        <p class="text-xs text-slate-600">Select any tab above to view, search, add, edit, upload Photo/PDF/Publisher/Any File attachments, or sync live with Google Sheets.</p>
+        <p class="text-xs text-slate-600">Select any tab above to view, search, add, edit, upload Photo/PDF/Publisher/Any File attachments, or sync live with Google Sheets. (Saved securely in IndexedDB — high capacity, never wiped on refresh.)</p>
       </div>
     </section>
 
@@ -529,7 +529,10 @@
 
   <script>
     const STORAGE_KEY = 'thiep_data_portal_v2';
+    const IDB_NAME = 'thiep_portal_db';
+    const IDB_STORE = 'portal_state';
     const DRIVE_UPLOAD_URL = 'https://script.google.com/macros/s/AKfycbzJOaafgLAnxWlYcn7yHLbdEkAtIgnU9Bzvt8gHQQyGHsVNQnx47IWzgwSoKHwUbzuHMw/exec';
+
     const defaultState = {
       brand: {
         title: 'THIEP Data Portal',
@@ -569,19 +572,89 @@
     };
 
     let state = Object.assign({}, defaultState);
+    let _idbInstance = null;
+
+    function openPortalDB() {
+      return new Promise((resolve, reject) => {
+        if (_idbInstance) { resolve(_idbInstance); return; }
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = (e) => { _idbInstance = e.target.result; resolve(_idbInstance); };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadStateFromDB() {
+      try {
+        const db = await openPortalDB();
+        const saved = await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const store = tx.objectStore(IDB_STORE);
+          const req = store.get('main_state');
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+        if (saved && typeof saved === 'object') {
+          state = Object.assign({}, defaultState, saved);
+          if (!Array.isArray(state.users) || state.users.length === 0) state.users = defaultState.users;
+          if (!state.dropdowns) state.dropdowns = { companies: [], nationalities: [], positions: [] };
+          state.syncUrls = Object.assign({}, defaultState.syncUrls, state.syncUrls || {});
+          applyBrand();
+          updateDashboardKPIs();
+          if (currentTab === 'companies') renderCompanies();
+          if (currentTab === 'users') renderUsers();
+          if (SCHEMA[currentTab]) renderSheetTable();
+          return;
+        }
+      } catch (e) {}
+
+      // One-time fallback if old localStorage data exists
+      try {
+        const old = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (old && typeof old === 'object') {
+          state = Object.assign({}, defaultState, old);
+          if (!Array.isArray(state.users) || state.users.length === 0) state.users = defaultState.users;
+          if (!state.dropdowns) state.dropdowns = { companies: [], nationalities: [], positions: [] };
+          state.syncUrls = Object.assign({}, defaultState.syncUrls, state.syncUrls || {});
+          saveState();
+          applyBrand();
+          updateDashboardKPIs();
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      // Save to IndexedDB (hundreds of MB capacity — never hits 5MB localStorage limit)
+      openPortalDB().then(db => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(state, 'main_state');
+      }).catch(() => {});
+
+      // Keep small settings (brand, users, syncUrls) in localStorage for instant login load
+      try {
+        const meta = {
+          brand: state.brand,
+          syncUrls: state.syncUrls,
+          users: state.users
+        };
+        localStorage.setItem(STORAGE_KEY + '_meta', JSON.stringify(meta));
+      } catch (e) {}
+    }
+
+    // Load small meta immediately so brand/login work instantly
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (saved && typeof saved === 'object') {
-        state = Object.assign({}, defaultState, saved);
-        if (!Array.isArray(state.users) || state.users.length === 0) state.users = defaultState.users;
-        if (!state.dropdowns) state.dropdowns = { companies: [], nationalities: [], positions: [] };
+      const meta = JSON.parse(localStorage.getItem(STORAGE_KEY + '_meta') || 'null');
+      if (meta && typeof meta === 'object') {
+        if (meta.brand) state.brand = meta.brand;
+        if (meta.syncUrls) state.syncUrls = Object.assign({}, defaultState.syncUrls, meta.syncUrls);
+        if (Array.isArray(meta.users) && meta.users.length) state.users = meta.users;
       }
     } catch (e) {}
-
-    state.syncUrls = Object.assign({}, defaultState.syncUrls, state.syncUrls || {});
-    if (!state.syncUrls.fingerprint) state.syncUrls.fingerprint = defaultState.syncUrls.fingerprint;
-    if (!state.syncUrls.cwqap) state.syncUrls.cwqap = defaultState.syncUrls.cwqap;
-    if (!state.syncUrls.cards) state.syncUrls.cards = defaultState.syncUrls.cards;
 
     let currentTab = 'dashboard';
     let currentUser = null;
@@ -589,6 +662,7 @@
     let editingRecordIdx = -1;
     let pendingRecordFiles = [];
     let resetPassUserIdx = -1;
+
     const SCHEMA = {
       fingerprint: {
         title: 'Fingerprint Data',
@@ -730,30 +804,50 @@
       window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
     }
 
-    function saveState() {
+    function loadRememberedLogin() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        // Fallback: save everything without heavy base64 dataUrl so sheet data NEVER gets lost on refresh
-        try {
-          const slim = JSON.parse(JSON.stringify(state));
-          ['fingerprint', 'wpr', 'cwqap', 'cards', 'safety'].forEach(k => {
-            if (Array.isArray(slim[k])) {
-              slim[k].forEach(r => {
-                if (Array.isArray(r.files)) {
-                  r.files = r.files.map(f => {
-                    const copy = Object.assign({}, f);
-                    if (copy.dataUrl && copy.dataUrl.length > 50000) delete copy.dataUrl;
-                    return copy;
-                  });
-                }
-              });
-            }
-          });
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
-        } catch (err2) {
-          showToast('Browser storage full! Please clear old local data.');
+        const rem = JSON.parse(localStorage.getItem('thiep_remember_login') || 'null');
+        if (rem && rem.u) {
+          const uEl = document.getElementById('loginUser');
+          const pEl = document.getElementById('loginPass');
+          const cEl = document.getElementById('loginRemember');
+          if (uEl) uEl.value = rem.u;
+          if (pEl) pEl.value = rem.p || '';
+          if (cEl) cEl.checked = true;
         }
+      } catch (e) {}
+    }
+
+    function updateDashboardKPIs() {
+      ['fingerprint', 'wpr', 'cwqap', 'cards', 'safety'].forEach(k => {
+        const el = document.getElementById('kpi-' + k);
+        if (el) el.textContent = Array.isArray(state[k]) ? state[k].length : 0;
+      });
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'tab-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition whitespace-nowrap bg-blue-700 text-white border-blue-700 shadow-sm'
+          : 'tab-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition whitespace-nowrap bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+      });
+      const vDash = document.getElementById('view-dashboard');
+      const vSheet = document.getElementById('view-sheet');
+      const vComp = document.getElementById('view-companies');
+      const vUsers = document.getElementById('view-users');
+      [vDash, vSheet, vComp, vUsers].forEach(el => { if (el) el.classList.add('hidden'); });
+      if (tab === 'dashboard') { if (vDash) vDash.classList.remove('hidden'); updateDashboardKPIs(); }
+      else if (tab === 'companies') { if (vComp) vComp.classList.remove('hidden'); renderCompanies(); }
+      else if (tab === 'users') { if (vUsers) vUsers.classList.remove('hidden'); renderUsers(); }
+      else if (SCHEMA[tab]) {
+        if (vSheet) vSheet.classList.remove('hidden');
+        const st = document.getElementById('sheetTitle');
+        const ss = document.getElementById('sheetSubtitle');
+        if (st) st.textContent = SCHEMA[tab].title;
+        if (ss) ss.textContent = SCHEMA[tab].subtitle;
+        renderSheetTable();
       }
     }
 
@@ -779,7 +873,8 @@
           canvas.height = Math.round(img.height * scale);
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
           const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-          try { localStorage.setItem('thiep_login_banner', dataUrl); } catch (err) {}
+          state.brand.loginBannerImg = dataUrl;
+          saveState();
           const banner = document.getElementById('loginBannerImg');
           const fallback = document.getElementById('loginBannerFallback');
           if (banner) { banner.src = dataUrl; banner.style.display = 'block'; }
@@ -1074,7 +1169,7 @@
               String(r.creatorName || '').trim().toUpperCase() === 'ID CREATER NAME'
             ));
           }
-          // Preserve attached files so Google Sheet sync never deletes uploaded PDFs/photos/files
+          // Preserve attached files so Google Sheet sync never deletes uploaded files
           const prevRows = Array.isArray(state[t.key]) ? state[t.key] : [];
           const fileMap = {};
           const getMatchKeys = (r) => {
@@ -1103,7 +1198,7 @@
               }
             }
           });
-          // Merge instead of wipe: keep all previously synced/added rows and only add/update new ones
+          // Smart Merge: keep existing rows, update changed ones, add new ones
           const merged = prevRows.slice();
           const keyToIdx = {};
           merged.forEach((row, idx) => {
@@ -1197,9 +1292,7 @@
         img.classList.add('hidden'); txt.classList.remove('hidden');
         lImg.classList.add('hidden'); lTxt.classList.remove('hidden');
       }
-      const savedBanner = (b && b.loginBannerImg) || (() => {
-        try { return localStorage.getItem('thiep_login_banner') || ''; } catch (e) { return ''; }
-      })();
+      const savedBanner = (b && b.loginBannerImg) || '';
       if (savedBanner) {
         const banner = document.getElementById('loginBannerImg');
         const fallback = document.getElementById('loginBannerFallback');
@@ -1560,9 +1653,7 @@
             downloadUrl: json.downloadUrl
           };
         }
-      } catch (driveErr) {
-        // Fallback: save locally on the record so upload always works
-      }
+      } catch (driveErr) {}
       return { name: file.name, size: file.size, type: file.type, dataUrl };
     }
 
@@ -1647,7 +1738,6 @@
           const normFile = normalizeMatchKey(baseName);
           if (!normFile) continue;
 
-          // Match ALL rows that share the same number / ID / scanCopy / name
           const matchedIndexes = [];
           rows.forEach((r, idx) => {
             const values = Object.values(r).filter(v => typeof v === 'string' || typeof v === 'number');
@@ -1687,10 +1777,11 @@
       inp.click();
     }
 
-    // Init
+    // Init: load from IndexedDB so data stays permanently saved across refreshes
     applyBrand();
     loadRememberedLogin();
     updateDashboardKPIs();
+    loadStateFromDB();
     setInterval(() => { if (currentUser) syncAllSheets(true); }, 60000);
   </script>
 </body>
