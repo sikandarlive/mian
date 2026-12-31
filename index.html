@@ -1495,6 +1495,7 @@
       }
       const res = await fetch(DRIVE_UPLOAD_URL, {
         method: 'POST',
+        redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'uploadFile',
@@ -1503,7 +1504,11 @@
           base64Data: dataUrl
         })
       });
-      const json = await res.json();
+      const text = await res.text();
+      let json = null;
+      try { json = JSON.parse(text); } catch (e) {
+        throw new Error('Drive API returned invalid response. Check Web App access = Anyone.');
+      }
       if (json && json.ok) {
         return {
           name: json.name || file.name,
@@ -1521,16 +1526,18 @@
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
       showToast(`Uploading ${files.length} file(s) to Google Drive...`);
+      let okCount = 0;
       for (const f of files) {
         try {
           const uploaded = await uploadFileToDrive(f);
           pendingRecordFiles.push(uploaded);
+          okCount++;
         } catch (err) {
           showToast('Upload error: ' + err.message);
         }
       }
       renderModalFilesPreview(false);
-      showToast(`${files.length} file(s) uploaded to Drive!`);
+      if (okCount > 0) showToast(`${okCount} file(s) uploaded to Drive!`);
     }
 
     function uploadRowFile(idx) {
@@ -1544,153 +1551,22 @@
         if (!Array.isArray(rows[idx].files)) rows[idx].files = [];
         showToast(`Uploading ${files.length} file(s) to Google Drive...`);
         let okCount = 0;
+        let lastErr = '';
         for (const f of files) {
           try {
             const uploaded = await uploadFileToDrive(f);
             rows[idx].files.push(uploaded);
             okCount++;
           } catch (err) {
-            showToast('Upload error: ' + err.message);
+            lastErr = err.message || String(err);
           }
         }
         saveState();
         renderSheetTable();
-        if (okCount > 0) showToast(`${okCount} file(s) saved to mian@hajr.edu.sa Drive!`);
-      };
-      inp.click();
-    }
-
-    function deleteRecordRow(idx) {
-      const rows = Array.isArray(state[currentTab]) ? state[currentTab] : [];
-      if (!rows[idx]) return;
-      rows.splice(idx, 1);
-      saveState(); updateDashboardKPIs(); renderSheetTable();
-      showToast('Record deleted!');
-    }
-
-    function closeRecordModal() {
-      const m = document.getElementById('recordModal');
-      if (m) { m.classList.add('hidden'); m.style.display = 'none'; }
-    }
-
-    function saveRecordForm(e) {
-      e.preventDefault();
-      if (!SCHEMA[currentTab]) return;
-      const fd = new FormData(e.target);
-      const rec = editingRecordIdx >= 0 && state[currentTab][editingRecordIdx]
-        ? Object.assign({}, state[currentTab][editingRecordIdx])
-        : { id: Date.now() };
-      fd.forEach((v, k) => { rec[k] = String(v || '').trim(); });
-      rec.files = pendingRecordFiles;
-      if (!Array.isArray(state[currentTab])) state[currentTab] = [];
-      if (editingRecordIdx >= 0) { state[currentTab][editingRecordIdx] = rec; showToast('Record updated!'); }
-      else { state[currentTab].unshift(rec); showToast('Record added!'); }
-      saveState(); updateDashboardKPIs(); renderSheetTable(); closeRecordModal();
-    }
-
-    function exportCurrentCSV() {
-      if (!SCHEMA[currentTab]) { showToast('Please select a sheet tab first.'); return; }
-      const rows = state[currentTab] || [];
-      if (!rows.length) { showToast('No data to export.'); return; }
-      const keys = Object.keys(rows[0]).filter(k => k !== 'id');
-      const csv = [keys.join(','), ...rows.map(r => keys.map(k => `"${String(r[k] ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-      a.download = `THIEP_${currentTab}.csv`;
-      a.click();
-      showToast(`Exported THIEP_${currentTab}.csv`);
-    }
-
-    function downloadExampleCSV() {
-      if (!SCHEMA[currentTab]) { showToast('Please select a sheet tab first.'); return; }
-      const headers = SCHEMA[currentTab].cols.map(c => c.key);
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([headers.join(',') + '\n'], { type: 'text/csv;charset=utf-8;' }));
-      a.download = `THIEP_${currentTab}_example.csv`;
-      a.click();
-      showToast('Example CSV downloaded.');
-    }
-
-    function triggerCsvImport() {
-      if (!SCHEMA[currentTab]) { showToast('Please select a sheet tab first.'); return; }
-      const inp = document.createElement('input');
-      inp.type = 'file'; inp.accept = '.csv,text/csv';
-      inp.onchange = e => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = ev => {
-          const lines = String(ev.target.result || '').split(/\r?\n/).filter(Boolean);
-          if (lines.length < 2) { showToast('CSV is empty.'); return; }
-          const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g, '').trim());
-          const imported = lines.slice(1).map((line, i) => {
-            const vals = line.split(',').map(v => v.replace(/^"|"$/g, '').trim());
-            const obj = { id: Date.now() + i };
-            headers.forEach((h, idx) => { obj[h] = vals[idx] || ''; });
-            return obj;
-          });
-          state[currentTab] = imported.concat(state[currentTab] || []);
-          saveState(); updateDashboardKPIs(); renderSheetTable();
-          showToast(`Imported ${imported.length} rows!`);
-        };
-        reader.readAsText(file);
-      };
-      inp.click();
-    }
-
-    function triggerBulkUpload() {
-      if (!SCHEMA[currentTab]) {
-        showToast('Please select a sheet tab first (e.g., CWQAP, WPR, Cards, Safety).');
-        return;
-      }
-      const rows = Array.isArray(state[currentTab]) ? state[currentTab] : [];
-      if (!rows.length) {
-        showToast('No records in this sheet to attach files to.');
-        return;
-      }
-      const inp = document.createElement('input');
-      inp.type = 'file'; inp.multiple = true; inp.accept = 'image/*,.pdf';
-      inp.onchange = async e => {
-        const files = Array.from(e.target.files || []);
-        if (!files.length) return;
-        const normalize = (s) => String(s || '').toLowerCase().replace(/[\s\-_]+/g, '');
-        const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
-        const qNorm = normalize(q);
-        showToast(`Uploading ${files.length} file(s) to Google Drive...`);
-        let totalAttachedRows = 0;
-        for (const f of files) {
-          try {
-            const fileObj = await uploadFileToDrive(f);
-            const baseKey = f.name.replace(/\.[^/.]+$/, '').trim().toLowerCase();
-            const baseNorm = normalize(baseKey);
-            let matched = baseNorm.length >= 2
-              ? rows.filter(r => Object.entries(r).some(([k, v]) => {
-                  if (k === 'files' || k === 'id') return false;
-                  const valNorm = normalize(v);
-                  return valNorm && (valNorm.includes(baseNorm) || (valNorm.length >= 3 && baseNorm.includes(valNorm)));
-                }))
-              : [];
-            if (matched.length === 0 && qNorm) {
-              matched = rows.filter(r => Object.entries(r).some(([k, v]) => k !== 'files' && k !== 'id' && normalize(v).includes(qNorm)));
-            }
-            matched.forEach(r => {
-              if (!Array.isArray(r.files)) r.files = [];
-              const alreadyAdded = r.files.some(ef => ef.fileId && ef.fileId === fileObj.fileId);
-              if (!alreadyAdded) {
-                r.files.push(Object.assign({}, fileObj));
-                totalAttachedRows++;
-              }
-            });
-          } catch (err) {
-            showToast('Upload error: ' + err.message);
-          }
-        }
-        saveState();
-        renderSheetTable();
-        if (totalAttachedRows > 0) {
-          showToast(`Uploaded & attached ${files.length} file(s) to ${totalAttachedRows} matching record(s)!`);
-        } else {
-          showToast('No matching row found for filename. Search a keyword first and try again.');
+        if (okCount > 0) {
+          showToast(`${okCount} file(s) saved to mian@hajr.edu.sa Drive!`);
+        } else if (lastErr) {
+          showToast('Upload failed: ' + lastErr);
         }
       };
       inp.click();
