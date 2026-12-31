@@ -1612,6 +1612,10 @@
           </div>`;
       }
       renderModalFilesPreview(isView);
+      const m = document.getElementById('recordModal');
+      if (m) { m.classList.remove('hidden'); m.style.display = 'flex'; }
+    }
+
     async function handleModalFileSelect(e, slotLabel) {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
@@ -1715,24 +1719,6 @@
         }
       } catch (driveErr) {}
       return { name: file.name, size: file.size, type: file.type, dataUrl };
-    }
-
-    async function handleModalFileSelect(e) {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      showToast(`Uploading ${files.length} file(s) to Google Drive...`);
-      let okCount = 0;
-      for (const f of files) {
-        try {
-          const uploaded = await uploadFileToDrive(f);
-          pendingRecordFiles.push(uploaded);
-          okCount++;
-        } catch (err) {
-          showToast('Upload error: ' + err.message);
-        }
-      }
-      renderModalFilesPreview(false);
-      if (okCount > 0) showToast(`${okCount} file(s) uploaded to Drive!`);
     }
 
     function uploadRowFile(idx) {
