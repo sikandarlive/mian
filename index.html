@@ -1483,6 +1483,52 @@
       if (m) { m.classList.remove('hidden'); m.style.display = 'flex'; }
     }
 
+    function closeRecordModal() {
+      const m = document.getElementById('recordModal');
+      if (m) {
+        m.classList.add('hidden');
+        m.style.display = 'none';
+      }
+      editingRecordIdx = -1;
+      pendingRecordFiles = [];
+    }
+
+    function saveRecordForm(e) {
+      e.preventDefault();
+      const schema = SCHEMA[currentTab];
+      if (!schema) return;
+      if (!Array.isArray(state[currentTab])) state[currentTab] = [];
+      const form = document.getElementById('recordForm');
+      const rec = editingRecordIdx >= 0 && state[currentTab][editingRecordIdx]
+        ? Object.assign({}, state[currentTab][editingRecordIdx])
+        : { id: Date.now() };
+      schema.cols.forEach(c => {
+        const inp = form ? form.querySelector(`[name="${c.key}"]`) : null;
+        if (inp) rec[c.key] = inp.value;
+      });
+      rec.files = pendingRecordFiles.map(f => Object.assign({}, f));
+      if (editingRecordIdx >= 0) {
+        state[currentTab][editingRecordIdx] = rec;
+      } else {
+        state[currentTab].push(rec);
+      }
+      saveState();
+      closeRecordModal();
+      renderSheetTable();
+      updateDashboardKPIs();
+      showToast('Record saved!');
+    }
+
+    function deleteRecordRow(idx) {
+      const rows = Array.isArray(state[currentTab]) ? state[currentTab] : [];
+      if (!rows[idx]) return;
+      rows.splice(idx, 1);
+      saveState();
+      renderSheetTable();
+      updateDashboardKPIs();
+      showToast('Record deleted.');
+    }
+
     async function uploadFileToDrive(file) {
       const dataUrl = await new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1507,7 +1553,7 @@
       const text = await res.text();
       let json = null;
       try { json = JSON.parse(text); } catch (e) {
-        throw new Error('Drive API returned invalid response. Check Web App access = Anyone.');
+        throw new Error('Drive API invalid response. Please re-deploy script as Web App (Anyone).');
       }
       if (json && json.ok) {
         return {
