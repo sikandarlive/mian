@@ -162,7 +162,7 @@
       </div>
       <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
         <h2 class="text-sm font-extrabold text-slate-800 mb-1">Welcome to THIEP Data Portal</h2>
-        <p class="text-xs text-slate-600">Select any tab above to view, search, add, edit, upload Photo/PDF/Publisher/Any File attachments, or sync live with Google Sheets. (Saved securely in IndexedDB — high capacity, never wiped on refresh.)</p>
+        <p class="text-xs text-slate-600">Select any tab above to view, search, add, edit, upload Photo/PDF/Publisher/Any File attachments, or sync live with Google Sheets. (Saved securely in IndexedDB — exact Google Sheet order &amp; S/N preserved.)</p>
       </div>
     </section>
 
@@ -629,13 +629,11 @@
     }
 
     function saveState() {
-      // Save to IndexedDB (hundreds of MB capacity — never hits 5MB localStorage limit)
       openPortalDB().then(db => {
         const tx = db.transaction(IDB_STORE, 'readwrite');
         tx.objectStore(IDB_STORE).put(state, 'main_state');
       }).catch(() => {});
 
-      // Keep small settings (brand, users, syncUrls) in localStorage for instant login load
       try {
         const meta = {
           brand: state.brand,
@@ -646,7 +644,6 @@
       } catch (e) {}
     }
 
-    // Load small meta immediately so brand/login work instantly
     try {
       const meta = JSON.parse(localStorage.getItem(STORAGE_KEY + '_meta') || 'null');
       if (meta && typeof meta === 'object') {
@@ -1198,29 +1195,8 @@
               }
             }
           });
-          // Smart Merge: keep existing rows, update changed ones, add new ones
-          const merged = prevRows.slice();
-          const keyToIdx = {};
-          merged.forEach((row, idx) => {
-            getMatchKeys(row).forEach(mk => { keyToIdx[mk] = idx; });
-          });
-          mapped.forEach(nr => {
-            const keys = getMatchKeys(nr);
-            let existingIdx = -1;
-            for (const mk of keys) {
-              if (keyToIdx[mk] !== undefined) { existingIdx = keyToIdx[mk]; break; }
-            }
-            if (existingIdx >= 0) {
-              const keptFiles = merged[existingIdx].files;
-              merged[existingIdx] = Object.assign({}, merged[existingIdx], nr);
-              if (Array.isArray(keptFiles) && keptFiles.length > 0) merged[existingIdx].files = keptFiles;
-            } else {
-              merged.push(nr);
-              const newIdx = merged.length - 1;
-              keys.forEach(mk => { keyToIdx[mk] = newIdx; });
-            }
-          });
-          state[t.key] = merged;
+          // Exact Google Sheet order & S/N preserved (files kept safely above)
+          state[t.key] = mapped;
           okCount++;
         } catch (e) {
           errMsgs.push(t.key);
