@@ -527,6 +527,20 @@
     </div>
   </div>
 
+  <!-- FILE PREVIEW MODAL (EYE ICON VIEWER) -->
+  <div id="filePreviewModal" class="fixed inset-0 z-[80] hidden bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4" style="display:none;">
+    <div class="bg-white w-full max-w-4xl h-[85vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-5 py-3 bg-slate-50 border-b flex items-center justify-between gap-2">
+        <h3 id="filePreviewTitle" class="text-sm font-extrabold text-slate-900 truncate">File Preview</h3>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="filePreviewOpenLink" href="#" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold">Open New Tab</a>
+          <button onclick="closeFilePreviewModal()" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-sm">&times;</button>
+        </div>
+      </div>
+      <div id="filePreviewBody" class="flex-1 bg-slate-100 flex items-center justify-center overflow-auto p-2"></div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'thiep_data_portal_v2';
     const IDB_NAME = 'thiep_portal_db';
@@ -1489,13 +1503,60 @@
         return;
       }
       box.innerHTML = pendingRecordFiles.map((f, fi) => {
-        const href = f.downloadUrl || f.viewUrl || f.dataUrl || '';
-        const dlBtn = href
-          ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener" download="${escapeHtml(f.name)}" class="px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[9px] font-bold" title="Download ${escapeHtml(f.name)}">↓ Download</a>`
+        const dlHref = f.downloadUrl || f.viewUrl || f.dataUrl || '';
+        const viewHref = f.viewUrl || f.dataUrl || f.downloadUrl || '';
+        const labelPrefix = f.slotLabel ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-white text-[9px] font-bold">${escapeHtml(f.slotLabel)}</span>` : '';
+        const eyeBtn = viewHref
+          ? `<button type="button" onclick="previewAttachedFile(${fi})" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-600 hover:bg-blue-700 text-white text-[9px] font-bold" title="View ${escapeHtml(f.name)}"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/><circle cx="12" cy="12" r="3"/></svg> View</button>`
+          : '';
+        const dlBtn = dlHref
+          ? `<a href="${escapeHtml(dlHref)}" target="_blank" rel="noopener" download="${escapeHtml(f.name)}" class="px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[9px] font-bold" title="Download ${escapeHtml(f.name)}">↓ Download</a>`
           : `<span class="text-[9px] text-amber-700">(No data)</span>`;
         const rmBtn = isView ? '' : `<button type="button" onclick="removePendingRecordFile(${fi})" class="text-rose-600 hover:text-rose-800 font-extrabold leading-none" title="Remove file">&times;</button>`;
-        return `<span class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-sky-50 border border-sky-200 text-sky-800 text-[10px] font-bold">${escapeHtml(f.name)} ${dlBtn} ${rmBtn}</span>`;
+        return `<span class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-sky-50 border border-sky-200 text-sky-800 text-[10px] font-bold">${labelPrefix} ${escapeHtml(f.name)} ${eyeBtn} ${dlBtn} ${rmBtn}</span>`;
       }).join('');
+    }
+
+    function previewAttachedFile(fi) {
+      const f = pendingRecordFiles[fi];
+      if (!f) return;
+      const modal = document.getElementById('filePreviewModal');
+      const title = document.getElementById('filePreviewTitle');
+      const body = document.getElementById('filePreviewBody');
+      const openLink = document.getElementById('filePreviewOpenLink');
+      if (!modal || !body) return;
+
+      const rawUrl = f.viewUrl || f.dataUrl || f.downloadUrl || '';
+      if (title) title.textContent = (f.slotLabel ? `[${f.slotLabel}] ` : '') + (f.name || 'File Preview');
+      if (openLink) openLink.href = rawUrl || '#';
+
+      // Google Drive preview link conversion
+      let embedUrl = rawUrl;
+      if (f.fileId) {
+        embedUrl = `https://drive.google.com/file/d/${f.fileId}/preview`;
+      } else if (/drive\.google\.com\/file\/d\/([^/]+)/.test(rawUrl)) {
+        const id = rawUrl.match(/drive\.google\.com\/file\/d\/([^/]+)/)[1];
+        embedUrl = `https://drive.google.com/file/d/${id}/preview`;
+      }
+
+      const isImage = /^image\//i.test(f.type || '') || /\.(png|jpe?g|gif|webp|bmp)$/i.test(f.name || '');
+      if (isImage && !f.fileId) {
+        body.innerHTML = `<img src="${escapeHtml(rawUrl)}" alt="${escapeHtml(f.name)}" class="max-w-full max-h-full object-contain rounded-lg shadow" />`;
+      } else {
+        body.innerHTML = `<iframe src="${escapeHtml(embedUrl)}" class="w-full h-full rounded-lg border-0 bg-white" allow="autoplay"></iframe>`;
+      }
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+    }
+
+    function closeFilePreviewModal() {
+      const modal = document.getElementById('filePreviewModal');
+      const body = document.getElementById('filePreviewBody');
+      if (body) body.innerHTML = '';
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+      }
     }
 
     function removePendingRecordFile(fi) {
@@ -1537,15 +1598,38 @@
             </div>`;
         }).join('') + `
           <div class="sm:col-span-2 border-t border-slate-200 pt-3 mt-1 space-y-2">
-            <label class="block text-[11px] font-bold text-slate-700">Attachments (Any File: Photo, PDF, Publisher .pub, Word, Excel, ZIP — Google Drive)</label>
-            ${isView ? '' : `<input type="file" multiple onchange="handleModalFileSelect(event)"
-              class="w-full text-xs file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-sky-600 file:text-white file:font-bold" />`}
+            <label class="block text-[11px] font-bold text-slate-700">Attachments (5 Slots: ID Card, Photo, PDF 1, PDF 2, PDF 3 — Google Drive)</label>
+            ${isView ? '' : `
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                ${['ID Card', 'Photo', 'PDF 1', 'PDF 2', 'PDF 3'].map(slot => `
+                  <label class="flex flex-col gap-1 bg-white border border-slate-200 rounded-lg p-2 cursor-pointer hover:border-sky-400">
+                    <span class="text-[10px] font-extrabold text-slate-700">${slot}</span>
+                    <input type="file" onchange="handleModalFileSelect(event, '${slot}')"
+                      class="w-full text-[10px] file:mr-2 file:py-0.5 file:px-2 file:rounded file:border-0 file:bg-sky-600 file:text-white file:font-bold" />
+                  </label>`).join('')}
+              </div>`}
             <div id="modalFilesPreview" class="flex flex-wrap gap-1.5 pt-1"></div>
           </div>`;
       }
       renderModalFilesPreview(isView);
-      const m = document.getElementById('recordModal');
-      if (m) { m.classList.remove('hidden'); m.style.display = 'flex'; }
+    async function handleModalFileSelect(e, slotLabel) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      showToast(`Uploading ${files.length} file(s)${slotLabel ? ` (${slotLabel})` : ''} to Google Drive...`);
+      let okCount = 0;
+      for (const f of files) {
+        try {
+          const uploaded = await uploadFileToDrive(f);
+          if (slotLabel) uploaded.slotLabel = slotLabel;
+          pendingRecordFiles.push(uploaded);
+          okCount++;
+        } catch (err) {
+          showToast('Upload error: ' + err.message);
+        }
+      }
+      renderModalFilesPreview(false);
+      if (okCount > 0) showToast(`${okCount} file(s) uploaded to Drive!`);
+      e.target.value = '';
     }
 
     function closeRecordModal() {
