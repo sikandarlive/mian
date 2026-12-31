@@ -733,53 +733,27 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
-    }
-
-    function loadRememberedLogin() {
-      try {
-        const rem = JSON.parse(localStorage.getItem('thiep_remember_login') || 'null');
-        if (rem && rem.u) {
-          const uEl = document.getElementById('loginUser');
-          const pEl = document.getElementById('loginPass');
-          const cEl = document.getElementById('loginRemember');
-          if (uEl) uEl.value = rem.u;
-          if (pEl) pEl.value = rem.p || '';
-          if (cEl) cEl.checked = true;
+      } catch (e) {
+        // Fallback: save everything without heavy base64 dataUrl so sheet data NEVER gets lost on refresh
+        try {
+          const slim = JSON.parse(JSON.stringify(state));
+          ['fingerprint', 'wpr', 'cwqap', 'cards', 'safety'].forEach(k => {
+            if (Array.isArray(slim[k])) {
+              slim[k].forEach(r => {
+                if (Array.isArray(r.files)) {
+                  r.files = r.files.map(f => {
+                    const copy = Object.assign({}, f);
+                    if (copy.dataUrl && copy.dataUrl.length > 50000) delete copy.dataUrl;
+                    return copy;
+                  });
+                }
+              });
+            }
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+        } catch (err2) {
+          showToast('Browser storage full! Please clear old local data.');
         }
-      } catch (e) {}
-    }
-
-    function updateDashboardKPIs() {
-      ['fingerprint', 'wpr', 'cwqap', 'cards', 'safety'].forEach(k => {
-        const el = document.getElementById('kpi-' + k);
-        if (el) el.textContent = Array.isArray(state[k]) ? state[k].length : 0;
-      });
-    }
-
-    function switchTab(tab) {
-      currentTab = tab;
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.className = active
-          ? 'tab-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition whitespace-nowrap bg-blue-700 text-white border-blue-700 shadow-sm'
-          : 'tab-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition whitespace-nowrap bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
-      });
-      const vDash = document.getElementById('view-dashboard');
-      const vSheet = document.getElementById('view-sheet');
-      const vComp = document.getElementById('view-companies');
-      const vUsers = document.getElementById('view-users');
-      [vDash, vSheet, vComp, vUsers].forEach(el => { if (el) el.classList.add('hidden'); });
-      if (tab === 'dashboard') { if (vDash) vDash.classList.remove('hidden'); updateDashboardKPIs(); }
-      else if (tab === 'companies') { if (vComp) vComp.classList.remove('hidden'); renderCompanies(); }
-      else if (tab === 'users') { if (vUsers) vUsers.classList.remove('hidden'); renderUsers(); }
-      else if (SCHEMA[tab]) {
-        if (vSheet) vSheet.classList.remove('hidden');
-        const st = document.getElementById('sheetTitle');
-        const ss = document.getElementById('sheetSubtitle');
-        if (st) st.textContent = SCHEMA[tab].title;
-        if (ss) ss.textContent = SCHEMA[tab].subtitle;
-        renderSheetTable();
       }
     }
 
@@ -1129,7 +1103,29 @@
               }
             }
           });
-          state[t.key] = mapped;
+          // Merge instead of wipe: keep all previously synced/added rows and only add/update new ones
+          const merged = prevRows.slice();
+          const keyToIdx = {};
+          merged.forEach((row, idx) => {
+            getMatchKeys(row).forEach(mk => { keyToIdx[mk] = idx; });
+          });
+          mapped.forEach(nr => {
+            const keys = getMatchKeys(nr);
+            let existingIdx = -1;
+            for (const mk of keys) {
+              if (keyToIdx[mk] !== undefined) { existingIdx = keyToIdx[mk]; break; }
+            }
+            if (existingIdx >= 0) {
+              const keptFiles = merged[existingIdx].files;
+              merged[existingIdx] = Object.assign({}, merged[existingIdx], nr);
+              if (Array.isArray(keptFiles) && keptFiles.length > 0) merged[existingIdx].files = keptFiles;
+            } else {
+              merged.push(nr);
+              const newIdx = merged.length - 1;
+              keys.forEach(mk => { keyToIdx[mk] = newIdx; });
+            }
+          });
+          state[t.key] = merged;
           okCount++;
         } catch (e) {
           errMsgs.push(t.key);
