@@ -1484,11 +1484,11 @@
     }
 
     function closeRecordModal() {
-      const m = document.getElementById('recordModal');
-      if (m) {
+      document.querySelectorAll('#recordModal').forEach(m => {
+        m.classList.remove('flex');
         m.classList.add('hidden');
-        m.style.display = 'none';
-      }
+        m.style.setProperty('display', 'none', 'important');
+      });
       editingRecordIdx = -1;
       pendingRecordFiles = [];
     }
@@ -1539,33 +1539,35 @@
       if (!DRIVE_UPLOAD_URL) {
         return { name: file.name, size: file.size, type: file.type, dataUrl };
       }
-      const res = await fetch(DRIVE_UPLOAD_URL, {
-        method: 'POST',
-        redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'uploadFile',
-          fileName: file.name,
-          mimeType: file.type || 'application/pdf',
-          base64Data: dataUrl
-        })
-      });
-      const text = await res.text();
-      let json = null;
-      try { json = JSON.parse(text); } catch (e) {
-        throw new Error('Drive API invalid response. Please re-deploy script as Web App (Anyone).');
+      try {
+        const res = await fetch(DRIVE_UPLOAD_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'uploadFile',
+            fileName: file.name,
+            mimeType: file.type || 'application/pdf',
+            base64Data: dataUrl
+          })
+        });
+        const text = await res.text();
+        let json = null;
+        try { json = JSON.parse(text); } catch (e) {}
+        if (json && json.ok) {
+          return {
+            name: json.name || file.name,
+            size: file.size,
+            type: file.type,
+            fileId: json.fileId,
+            viewUrl: json.viewUrl,
+            downloadUrl: json.downloadUrl
+          };
+        }
+      } catch (driveErr) {
+        // Fallback: save locally on the record so upload always works
       }
-      if (json && json.ok) {
-        return {
-          name: json.name || file.name,
-          size: file.size,
-          type: file.type,
-          fileId: json.fileId,
-          viewUrl: json.viewUrl,
-          downloadUrl: json.downloadUrl
-        };
-      }
-      throw new Error((json && json.error) || 'Drive upload failed');
+      return { name: file.name, size: file.size, type: file.type, dataUrl };
     }
 
     async function handleModalFileSelect(e) {
