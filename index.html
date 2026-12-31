@@ -1572,6 +1572,77 @@
       inp.click();
     }
 
+    function normalizeMatchKey(str) {
+      return String(str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    function triggerBulkUpload() {
+      const rows = Array.isArray(state[currentTab]) ? state[currentTab] : [];
+      if (!SCHEMA[currentTab]) {
+        showToast('Please open a sheet tab (Fingerprint, WPR, CWQAP, Cards, Safety) first.');
+        return;
+      }
+      if (rows.length === 0) {
+        showToast('No rows available to attach files to.');
+        return;
+      }
+      const inp = document.createElement('input');
+      inp.type = 'file';
+      inp.multiple = true;
+      inp.accept = 'image/*,.pdf';
+      inp.onchange = async e => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        showToast(`Uploading ${files.length} file(s) & matching rows...`);
+        let uploadedCount = 0;
+        let attachedRowsCount = 0;
+        let lastErr = '';
+
+        for (const f of files) {
+          const baseName = f.name.replace(/\.[^.]+$/, '');
+          const normFile = normalizeMatchKey(baseName);
+          if (!normFile) continue;
+
+          // Match ALL rows that share the same number / ID / scanCopy / name
+          const matchedIndexes = [];
+          rows.forEach((r, idx) => {
+            const values = Object.values(r).filter(v => typeof v === 'string' || typeof v === 'number');
+            const isMatch = values.some(v => {
+              const normVal = normalizeMatchKey(v);
+              return normVal && (normVal.includes(normFile) || (normFile.length >= 5 && normVal.length >= 5 && normFile.includes(normVal)));
+            });
+            if (isMatch) matchedIndexes.push(idx);
+          });
+
+          if (matchedIndexes.length === 0) {
+            lastErr = `No matching row found for "${f.name}"`;
+            continue;
+          }
+
+          try {
+            const uploaded = await uploadFileToDrive(f);
+            matchedIndexes.forEach(idx => {
+              if (!Array.isArray(rows[idx].files)) rows[idx].files = [];
+              rows[idx].files.push(uploaded);
+            });
+            uploadedCount++;
+            attachedRowsCount += matchedIndexes.length;
+          } catch (err) {
+            lastErr = err.message || String(err);
+          }
+        }
+
+        saveState();
+        renderSheetTable();
+        if (uploadedCount > 0) {
+          showToast(`Uploaded ${uploadedCount} file(s) & attached to ${attachedRowsCount} row(s)!`);
+        } else if (lastErr) {
+          showToast('Upload failed: ' + lastErr);
+        }
+      };
+      inp.click();
+    }
+
     // Init
     applyBrand();
     loadRememberedLogin();
